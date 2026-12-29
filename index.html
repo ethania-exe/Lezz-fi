@@ -58,7 +58,7 @@ padding:0 17px;
 outline:none;
 }
 
-/* PROFILE PHOTO */
+/* PHOTO SELECT */
 
 .photo-row{
 width:100%;
@@ -87,7 +87,6 @@ transition:.2s;
 }
 
 #photoPicker:active{transform:scale(.97)}
-
 .photo-icon{font-size:20px}
 
 #photoLabel{
@@ -196,7 +195,7 @@ position:relative;
 touch-action:pan-y;
 user-select:none;
 -webkit-user-select:none;
-transition:transform .15s;
+transition:transform .15s ease;
 }
 
 .me{
@@ -241,7 +240,8 @@ margin-bottom:5px;
 font-size:15px;
 line-height:1.4;
 overflow-wrap:anywhere;
-white-space:pre-wrap;
+user-select:text;
+-webkit-user-select:text;
 }
 
 .meta{
@@ -262,18 +262,13 @@ font-size:10px;
 opacity:.7;
 }
 
-.edited{
-font-size:9px;
-opacity:.65;
-}
-
 /* REPLY QUOTE */
 
 .reply-quote{
 padding:7px 9px;
-margin-bottom:8px;
+margin:0 0 8px;
 border-left:3px solid #93c5fd;
-background:rgba(0,0,0,.17);
+background:rgba(0,0,0,.18);
 border-radius:5px;
 cursor:pointer;
 overflow:hidden;
@@ -289,8 +284,8 @@ margin-bottom:3px;
 .reply-quote-text{
 font-size:12px;
 opacity:.85;
-overflow:hidden;
 white-space:nowrap;
+overflow:hidden;
 text-overflow:ellipsis;
 }
 
@@ -299,30 +294,25 @@ text-overflow:ellipsis;
 #replyPreview{
 display:none;
 flex-shrink:0;
+padding:9px 14px;
+background:rgba(18,35,67,.98);
+border-top:1px solid rgba(255,255,255,.1);
 align-items:center;
 gap:10px;
-padding:10px 15px;
-background:rgba(20,39,72,.97);
-border-top:1px solid rgba(255,255,255,.1);
 }
 
-.reply-preview-line{
-width:3px;
-height:36px;
-border-radius:5px;
-background:#60a5fa;
-}
-
-.reply-preview-content{
+#replyPreviewInfo{
 flex:1;
 min-width:0;
+border-left:3px solid #60a5fa;
+padding-left:9px;
 }
 
 #replyPreviewName{
 font-size:12px;
 font-weight:bold;
 color:#93c5fd;
-margin-bottom:4px;
+margin-bottom:3px;
 }
 
 #replyPreviewText{
@@ -334,11 +324,53 @@ text-overflow:ellipsis;
 }
 
 #cancelReply{
+width:30px;
+height:30px;
 border:0;
+border-radius:50%;
+background:rgba(255,255,255,.12);
+color:white;
+font-size:18px;
+}
+
+/* MESSAGE MENU */
+
+#messageMenu{
+display:none;
+position:fixed;
+z-index:9999;
+min-width:175px;
+padding:6px;
+border:1px solid rgba(255,255,255,.15);
+border-radius:13px;
+background:#172844;
+box-shadow:0 12px 35px rgba(0,0,0,.45);
+}
+
+.menu-option{
+width:100%;
+display:block;
+text-align:left;
+padding:12px 13px;
+border:0;
+border-radius:8px;
 background:transparent;
 color:white;
-font-size:22px;
-padding:5px 10px;
+font-size:14px;
+}
+
+.menu-option:active{
+background:rgba(255,255,255,.12);
+}
+
+.menu-option.delete-option{color:#fca5a5}
+
+#menuBackdrop{
+display:none;
+position:fixed;
+inset:0;
+z-index:9998;
+background:transparent;
 }
 
 /* ADMIN */
@@ -396,50 +428,8 @@ font-weight:600;
 
 button{cursor:pointer}
 
-/* MESSAGE MENU */
-
-#messageMenu{
-display:none;
-position:fixed;
-z-index:9999;
-min-width:165px;
-padding:6px;
-border:1px solid rgba(255,255,255,.15);
-border-radius:13px;
-background:#172945;
-box-shadow:0 12px 35px rgba(0,0,0,.5);
-}
-
-.menu-option{
-width:100%;
-display:block;
-padding:12px 13px;
-border:0;
-border-radius:8px;
-background:transparent;
-color:white;
-text-align:left;
-font-size:14px;
-}
-
-.menu-option:active{
-background:rgba(255,255,255,.12);
-}
-
-.menu-option.danger{color:#fca5a5}
-
-/* DELETE SUBMENU */
-
-#deleteMenu{
-display:none;
-position:fixed;
-z-index:10000;
-min-width:190px;
-padding:6px;
-border:1px solid rgba(255,255,255,.15);
-border-radius:13px;
-background:#172945;
-box-shadow:0 12px 35px rgba(0,0,0,.5);
+.msg-highlight{
+outline:2px solid #93c5fd;
 }
 
 @media(max-height:650px){
@@ -453,20 +443,12 @@ box-shadow:0 12px 35px rgba(0,0,0,.5);
 <!-- JOIN PAGE -->
 
 <div id="join">
-
 <h2>Lezz-fi Chat</h2>
-
 <p class="made">MADE BY MAHIN</p>
 
-<input
-id="username"
-type="text"
-placeholder="Enter your name"
-autocomplete="name"
->
+<input id="username" type="text" placeholder="Enter your name" autocomplete="name">
 
 <div class="photo-row">
-
 <label id="photoPicker" for="photoFile">
 <span class="photo-icon">＋</span>
 <span id="photoLabel">Choose Profile Photo</span>
@@ -476,13 +458,11 @@ autocomplete="name"
 <img id="preview" alt="Profile Preview">
 <span id="previewPlaceholder">👤</span>
 </div>
-
 </div>
 
 <input id="photoFile" type="file" accept="image/*">
 
 <button id="joinBtn" onclick="joinChat()">Join Chat</button>
-
 </div>
 
 
@@ -502,49 +482,28 @@ autocomplete="name"
 <div id="chat"></div>
 
 <!-- REPLY PREVIEW -->
-
 <div id="replyPreview">
-
-<div class="reply-preview-line"></div>
-
-<div class="reply-preview-content">
+<div id="replyPreviewInfo">
 <div id="replyPreviewName"></div>
 <div id="replyPreviewText"></div>
 </div>
-
 <button id="cancelReply" onclick="cancelReply()">×</button>
-
 </div>
 
 <div id="bottom">
-
 <input id="message" placeholder="Type message..." autocomplete="off">
-
 <button onclick="sendMsg()">Send</button>
-
 </div>
 
 </div>
 
-
-<!-- MESSAGE OPTIONS -->
-
+<!-- MESSAGE MENU -->
+<div id="menuBackdrop"></div>
 <div id="messageMenu">
-
-<button class="menu-option" onclick="editSelectedMessage()">✏️ Edit</button>
-
-<button class="menu-option" onclick="replySelectedMessage()">↩️ Reply</button>
-
-<button class="menu-option danger" onclick="openDeleteMenu()">🗑️ Delete</button>
-
-</div>
-
-<div id="deleteMenu">
-
-<button class="menu-option" onclick="deleteForMe()">Delete for Me</button>
-
-<button class="menu-option danger" onclick="deleteForEveryone()">Delete for Everyone</button>
-
+<button class="menu-option" id="copyOption">📋 Copy</button>
+<button class="menu-option" id="editOption">✏️ Edit</button>
+<button class="menu-option" id="replyOption">↩ Reply</button>
+<button class="menu-option delete-option" id="deleteOption">🗑 Delete</button>
 </div>
 
 
@@ -571,7 +530,6 @@ from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 /* FIREBASE CONFIG */
 
 const firebaseConfig = {
-
 apiKey:"AIzaSyDN_rycfVW0HrqAlIIHfWVqumhAPQfetLs",
 authDomain:"lezz-fi.firebaseapp.com",
 databaseURL:"https://lezz-fi-default-rtdb.firebaseio.com",
@@ -580,7 +538,6 @@ storageBucket:"lezz-fi.firebasestorage.app",
 messagingSenderId:"156046703842",
 appId:"1:156046703842:web:482610a2c1180dadffb2bb",
 measurementId:"G-F62GEFZ0JV"
-
 };
 
 const app=initializeApp(firebaseConfig);
@@ -592,8 +549,7 @@ const db=getDatabase(app);
 const CLOUD_NAME="poelpwro";
 const UPLOAD_PRESET="lezzfi_profile";
 
-const DEFAULT_AVATAR=
-"https://i.imgur.com/4M34hi2.png";
+const DEFAULT_AVATAR="https://i.imgur.com/4M34hi2.png";
 
 
 /* USER ID */
@@ -603,16 +559,30 @@ return (name || "").toLowerCase().replace(/\s+/g,"");
 }
 
 
+/* MESSAGE STATE */
+
+let chatStarted=false;
+let replyTarget=null;
+let selectedMessageId=null;
+let messageCache={};
+
+
+/* ELEMENTS */
+
+const chatBox=document.getElementById("chat");
+const messageInput=document.getElementById("message");
+const messageMenu=document.getElementById("messageMenu");
+const menuBackdrop=document.getElementById("menuBackdrop");
+
+
 /* PHOTO PREVIEW */
 
 const photoFile=document.getElementById("photoFile");
-
 let previewURL=null;
 
 photoFile.addEventListener("change",function(){
 
 const file=this.files[0];
-
 if(!file)return;
 
 if(!file.type.startsWith("image/")){
@@ -629,17 +599,13 @@ return;
 
 const preview=document.getElementById("preview");
 
-if(previewURL){
-URL.revokeObjectURL(previewURL);
-}
+if(previewURL)URL.revokeObjectURL(previewURL);
 
 previewURL=URL.createObjectURL(file);
-
 preview.src=previewURL;
 preview.style.display="block";
 
 document.getElementById("previewPlaceholder").style.display="none";
-
 document.getElementById("photoLabel").textContent="Photo Selected ✓";
 
 });
@@ -650,16 +616,12 @@ document.getElementById("photoLabel").textContent="Photo Selected ✓";
 async function uploadPhoto(file){
 
 const formData=new FormData();
-
 formData.append("file",file);
 formData.append("upload_preset",UPLOAD_PRESET);
 
 const response=await fetch(
 `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`,
-{
-method:"POST",
-body:formData
-}
+{method:"POST",body:formData}
 );
 
 const result=await response.json();
@@ -669,7 +631,6 @@ throw new Error(result.error?.message || "Cloudinary upload failed.");
 }
 
 return result.secure_url;
-
 }
 
 
@@ -678,7 +639,6 @@ return result.secure_url;
 window.joinChat=async function(){
 
 const name=document.getElementById("username").value.trim();
-
 const file=photoFile.files[0];
 
 if(!name){
@@ -687,7 +647,6 @@ return;
 }
 
 const btn=document.getElementById("joinBtn");
-
 btn.disabled=true;
 btn.textContent="Please wait...";
 
@@ -705,10 +664,7 @@ photo=await uploadPhoto(file);
 photo=snap.val().photo || "";
 }
 
-await set(userRef,{
-name:name,
-photo:photo
-});
+await set(userRef,{name:name,photo:photo});
 
 localStorage.setItem("lezzfi_name",name);
 localStorage.setItem("lezzfi_photo",photo);
@@ -719,15 +675,11 @@ document.getElementById("chatPage").style.display="flex";
 startChat();
 
 }catch(error){
-
 console.error(error);
 alert("Login failed: "+error.message);
-
 }finally{
-
 btn.disabled=false;
 btn.textContent="Join Chat";
-
 }
 
 };
@@ -735,17 +687,12 @@ btn.textContent="Join Chat";
 
 /* SAVED LOGIN */
 
-let chatStarted=false;
-
 const savedName=localStorage.getItem("lezzfi_name");
 
 if(savedName){
-
 document.getElementById("join").style.display="none";
 document.getElementById("chatPage").style.display="flex";
-
 startChat();
-
 }
 
 
@@ -754,55 +701,70 @@ startChat();
 function startChat(){
 
 if(chatStarted)return;
-
 chatStarted=true;
 
 const messagesRef=ref(db,"messages");
 
 onChildAdded(messagesRef,(data)=>{
-renderMessage(data.key,data.val());
+
+messageCache[data.key]=data.val();
+renderMessage(data.key,data.val(),true);
+
 });
 
 onChildChanged(messagesRef,(data)=>{
-renderMessage(data.key,data.val());
+
+messageCache[data.key]=data.val();
+renderMessage(data.key,data.val(),false);
+
 });
 
 onChildRemoved(messagesRef,(data)=>{
-const element=document.getElementById("msg-"+data.key);
-if(element)element.remove();
+
+delete messageCache[data.key];
+
+const old=document.getElementById("msg-"+data.key);
+if(old)old.remove();
+
 });
+
+}
+
+
+/* HIDE FOR ME CHECK */
+
+function isHiddenForMe(m){
+
+const myName=localStorage.getItem("lezzfi_name");
+const myId=getUserId(myName);
+
+return !!(m.deletedFor && m.deletedFor[myId]===true);
 
 }
 
 
 /* RENDER MESSAGE */
 
-function renderMessage(id,m){
+function renderMessage(id,m,isNew=false){
 
 if(!m)return;
 
-const myName=localStorage.getItem("lezzfi_name");
-if(!myName)return;
+const existing=document.getElementById("msg-"+id);
 
-const myId=getUserId(myName);
-
-const senderId=getUserId(m.name || "");
-const isMe=senderId===myId;
-
-let div=document.getElementById("msg-"+id);
-
-/* DELETE FOR ME */
-
-if(m.deletedFor && m.deletedFor[myId]){
-if(div)div.remove();
+if(isHiddenForMe(m)){
+if(existing)existing.remove();
 return;
 }
 
-if(!div){
+const myName=localStorage.getItem("lezzfi_name");
+const myId=getUserId(myName);
+const senderId=getUserId(m.name || "");
+const isMe=senderId===myId;
 
-div=document.createElement("div");
-div.id="msg-"+id;
+const div=document.createElement("div");
 div.className="msg "+(isMe?"me":"other");
+div.id="msg-"+id;
+div.dataset.messageId=id;
 
 const layout=document.createElement("div");
 layout.className="msg-layout";
@@ -820,33 +782,60 @@ content.className="msg-content";
 
 const username=document.createElement("div");
 username.className="name";
+username.textContent=m.name || "Unknown";
+
+content.appendChild(username);
+
+
+/* REPLY QUOTE */
+
+if(m.replyTo){
 
 const quote=document.createElement("div");
 quote.className="reply-quote";
-quote.style.display="none";
 
 const quoteName=document.createElement("div");
 quoteName.className="reply-quote-name";
+quoteName.textContent=m.replyTo.name || "Message";
 
 const quoteText=document.createElement("div");
 quoteText.className="reply-quote-text";
+quoteText.textContent=m.replyTo.message || "";
 
 quote.appendChild(quoteName);
 quote.appendChild(quoteText);
 
-quote.addEventListener("click",function(){
-if(m.replyTo && m.replyTo.id){
-const target=document.getElementById("msg-"+m.replyTo.id);
-if(target){
-target.scrollIntoView({behavior:"smooth",block:"center"});
-target.style.outline="2px solid #93c5fd";
-setTimeout(()=>target.style.outline="",1200);
-}
-}
+quote.addEventListener("click",function(e){
+e.stopPropagation();
+jumpToMessage(m.replyTo.id);
 });
+
+content.appendChild(quote);
+
+}
+
+
+/* MESSAGE TEXT */
 
 const message=document.createElement("div");
 message.className="message-text";
+message.textContent=m.message || "";
+
+content.appendChild(message);
+
+
+/* EDITED LABEL */
+
+if(m.edited){
+const edited=document.createElement("span");
+edited.textContent=" (edited)";
+edited.style.fontSize="10px";
+edited.style.opacity=".65";
+message.appendChild(edited);
+}
+
+
+/* META */
 
 const meta=document.createElement("div");
 meta.className="meta";
@@ -855,71 +844,50 @@ const seen=document.createElement("span");
 seen.className="seen";
 seen.id="seen-"+id;
 
-const edited=document.createElement("span");
-edited.className="edited";
-edited.id="edited-"+id;
-
 const time=document.createElement("span");
 time.className="time";
+time.textContent=m.time || "";
 
 meta.appendChild(seen);
-meta.appendChild(edited);
 meta.appendChild(time);
 
-content.appendChild(username);
-content.appendChild(quote);
-content.appendChild(message);
 content.appendChild(meta);
 
 layout.appendChild(img);
 layout.appendChild(content);
 div.appendChild(layout);
 
-document.getElementById("chat").appendChild(div);
 
-setupMessageGestures(div,id);
+/* UPDATE EXISTING OR ADD NEW */
 
-}
-
-/* UPDATE EXISTING MESSAGE */
-
-div.className="msg "+(isMe?"me":"other");
-
-div.querySelector(".name").textContent=m.name || "Unknown";
-
-div.querySelector(".message-text").textContent=m.message || "";
-
-div.querySelector(".time").textContent=m.time || "";
-
-div.querySelector(".edited").textContent=m.edited?"Edited":"";
-
-const quote=div.querySelector(".reply-quote");
-
-if(m.replyTo){
-
-quote.style.display="block";
-
-quote.querySelector(".reply-quote-name").textContent=
-m.replyTo.name || "Unknown";
-
-quote.querySelector(".reply-quote-text").textContent=
-m.replyTo.message || "";
-
+if(existing){
+existing.replaceWith(div);
 }else{
-
-quote.style.display="none";
-
+chatBox.appendChild(div);
 }
 
 updateSeen(id,m);
 
+
+/* GESTURES */
+
+setupMessageGestures(div,id);
+
+
 /* MARK OTHER MESSAGE AS SEEN */
 
-if(!isMe && m.message && !(m.seenBy && m.seenBy[myId])){
+if(!isMe && m.message && (!m.seenBy || m.seenBy[myId]!==true)){
 
 set(ref(db,"messages/"+id+"/seenBy/"+myId),true)
 .catch(err=>console.error("Seen update failed:",err));
 
+}
+
+
+/* SCROLL ONLY FOR NEW MESSAGE */
+
+if(isNew){
+chatBox.scrollTop=chatBox.scrollHeight;
 }
 
 }
@@ -930,14 +898,12 @@ set(ref(db,"messages/"+id+"/seenBy/"+myId),true)
 function updateSeen(id,m){
 
 const myName=localStorage.getItem("lezzfi_name");
-
 if(!myName || !m)return;
 
 const myId=getUserId(myName);
 const senderId=getUserId(m.name || "");
 
 const seenElement=document.getElementById("seen-"+id);
-
 if(!seenElement)return;
 
 if(senderId!==myId){
@@ -962,74 +928,62 @@ function getMessageTime(){
 
 const now=new Date();
 
-return now.toLocaleDateString("en-GB",{
+const date=now.toLocaleDateString("en-GB",{
 day:"2-digit",
 month:"short"
-})+" • "+now.toLocaleTimeString("en-GB",{
+});
+
+const time=now.toLocaleTimeString("en-GB",{
 hour:"2-digit",
 minute:"2-digit",
 hour12:false
 });
+
+return date+" • "+time;
 
 }
 
 
 /* SEND MESSAGE */
 
-window.sendMsg=async function(){
+window.sendMsg=function(){
 
 const name=localStorage.getItem("lezzfi_name");
-
-const input=document.getElementById("message");
-const message=input.value.trim();
+const message=messageInput.value.trim();
 
 if(!message)return;
 
-const myId=getUserId(name);
-
-const data={
-
+const newMessage={
 name:name,
 photo:localStorage.getItem("lezzfi_photo") || "",
 message:message,
 time:getMessageTime(),
 seenBy:{}
-
 };
 
-/* REPLY DATA */
-
 if(replyTarget){
-
-data.replyTo={
+newMessage.replyTo={
 id:replyTarget.id,
 name:replyTarget.name,
 message:replyTarget.message
 };
-
 }
 
-try{
-
-await push(ref(db,"messages"),data);
-
-input.value="";
-cancelReply();
-
-}catch(error){
-
+push(ref(db,"messages"),newMessage)
+.catch(error=>{
 console.error(error);
 alert("Message could not be sent.");
+});
 
-}
+messageInput.value="";
+cancelReply();
 
 };
 
 
 /* ENTER TO SEND */
 
-document.getElementById("message")
-.addEventListener("keydown",function(e){
+messageInput.addEventListener("keydown",function(e){
 
 if(e.key==="Enter" && !e.shiftKey){
 e.preventDefault();
@@ -1039,11 +993,12 @@ window.sendMsg();
 });
 
 
-/* REPLY SYSTEM */
+/* REPLY */
 
-let replyTarget=null;
+function setReply(id){
 
-function showReplyPreview(m,id){
+const m=messageCache[id];
+if(!m)return;
 
 replyTarget={
 id:id,
@@ -1059,9 +1014,10 @@ replyTarget.message;
 
 document.getElementById("replyPreview").style.display="flex";
 
-document.getElementById("message").focus();
+messageInput.focus();
 
 }
+
 
 window.cancelReply=function(){
 
@@ -1071,173 +1027,36 @@ document.getElementById("replyPreview").style.display="none";
 };
 
 
-/* MESSAGE MENU */
+/* JUMP TO REPLIED MESSAGE */
 
-let selectedMessageId=null;
-let selectedMessageData=null;
+function jumpToMessage(id){
 
-function hideMenus(){
+if(!id)return;
 
-document.getElementById("messageMenu").style.display="none";
-document.getElementById("deleteMenu").style.display="none";
+const target=document.getElementById("msg-"+id);
+if(!target)return;
 
-}
+target.scrollIntoView({behavior:"smooth",block:"center"});
+target.classList.add("msg-highlight");
 
-function showMessageMenu(id,m,x,y){
-
-selectedMessageId=id;
-selectedMessageData=m;
-
-const menu=document.getElementById("messageMenu");
-
-document.getElementById("deleteMenu").style.display="none";
-
-menu.style.display="block";
-
-const width=menu.offsetWidth;
-const height=menu.offsetHeight;
-
-menu.style.left=Math.max(8,Math.min(x,window.innerWidth-width-8))+"px";
-menu.style.top=Math.max(8,Math.min(y,window.innerHeight-height-8))+"px";
+setTimeout(()=>{
+target.classList.remove("msg-highlight");
+},1500);
 
 }
 
-window.editSelectedMessage=async function(){
 
-hideMenus();
-
-if(!selectedMessageId || !selectedMessageData)return;
-
-const myName=localStorage.getItem("lezzfi_name");
-
-if(getUserId(selectedMessageData.name)!==getUserId(myName)){
-alert("You can only edit your own messages.");
-return;
-}
-
-const newMessage=prompt("Edit your message:",selectedMessageData.message || "");
-
-if(newMessage===null)return;
-
-const text=newMessage.trim();
-
-if(!text)return;
-
-try{
-
-await update(ref(db,"messages/"+selectedMessageId),{
-message:text,
-edited:true
-});
-
-}catch(error){
-
-alert("Edit failed: "+error.message);
-
-}
-
-};
-
-
-window.replySelectedMessage=function(){
-
-hideMenus();
-
-if(!selectedMessageId || !selectedMessageData)return;
-
-showReplyPreview(selectedMessageData,selectedMessageId);
-
-};
-
-
-window.openDeleteMenu=function(){
-
-const menu=document.getElementById("messageMenu");
-const sub=document.getElementById("deleteMenu");
-
-const rect=menu.getBoundingClientRect();
-
-menu.style.display="none";
-sub.style.display="block";
-
-const width=sub.offsetWidth;
-const height=sub.offsetHeight;
-
-sub.style.left=Math.max(8,Math.min(rect.left,window.innerWidth-width-8))+"px";
-sub.style.top=Math.max(8,Math.min(rect.top,window.innerHeight-height-8))+"px";
-
-};
-
-
-/* DELETE FOR ME */
-
-window.deleteForMe=async function(){
-
-hideMenus();
-
-if(!selectedMessageId)return;
-
-const myId=getUserId(localStorage.getItem("lezzfi_name"));
-
-try{
-
-await set(
-ref(db,"messages/"+selectedMessageId+"/deletedFor/"+myId),
-true
-);
-
-}catch(error){
-
-alert("Delete failed: "+error.message);
-
-}
-
-};
-
-
-/* DELETE FOR EVERYONE */
-
-window.deleteForEveryone=async function(){
-
-hideMenus();
-
-if(!selectedMessageId || !selectedMessageData)return;
-
-const myId=getUserId(localStorage.getItem("lezzfi_name"));
-
-if(getUserId(selectedMessageData.name)!==myId){
-
-alert("You can only delete your own message for everyone.");
-return;
-
-}
-
-if(!confirm("Delete this message for everyone?"))return;
-
-try{
-
-await remove(ref(db,"messages/"+selectedMessageId));
-
-}catch(error){
-
-alert("Delete failed: "+error.message);
-
-}
-
-};
-
-
-/* SWIPE + LONG PRESS */
+/* MESSAGE GESTURES: LONG PRESS + SWIPE */
 
 function setupMessageGestures(element,id){
 
 let startX=0;
 let startY=0;
-let currentX=0;
-let startTime=0;
+let lastX=0;
 let longPressTimer=null;
 let longPressed=false;
-let swiping=false;
+let moved=false;
+let pointerActive=false;
 
 function clearLongPress(){
 if(longPressTimer){
@@ -1249,88 +1068,345 @@ longPressTimer=null;
 element.addEventListener("pointerdown",function(e){
 
 if(e.target.closest(".reply-quote"))return;
+if(e.button!==undefined && e.button!==0)return;
+
+pointerActive=true;
+longPressed=false;
+moved=false;
 
 startX=e.clientX;
 startY=e.clientY;
-currentX=0;
-startTime=Date.now();
-longPressed=false;
-swiping=false;
+lastX=e.clientX;
 
 clearLongPress();
 
 longPressTimer=setTimeout(()=>{
 
+if(!pointerActive || moved)return;
+
 longPressed=true;
-
-const msg=messageCache[id];
-
-if(msg){
-showMessageMenu(id,msg,e.clientX,e.clientY);
-}
+showMessageMenu(id,e.clientX,e.clientY);
 
 },550);
 
 });
 
+
 element.addEventListener("pointermove",function(e){
+
+if(!pointerActive)return;
 
 const dx=e.clientX-startX;
 const dy=e.clientY-startY;
 
 if(Math.abs(dx)>10 || Math.abs(dy)>10){
+moved=true;
+}
+
+if(Math.abs(dx)>Math.abs(dy) && dx>0 && !longPressed){
+
 clearLongPress();
-}
 
-if(Math.abs(dx)>Math.abs(dy) && dx>0){
-
-swiping=true;
-currentX=Math.min(dx,100);
-
-element.style.transform=`translateX(${currentX*.45}px)`;
+const shift=Math.min(dx,65);
+element.style.transform=`translateX(${shift}px)`;
 
 }
+
+lastX=e.clientX;
 
 });
 
+
 element.addEventListener("pointerup",function(e){
 
+if(!pointerActive)return;
+
+pointerActive=false;
 clearLongPress();
-
-element.style.transform="";
-
-if(longPressed)return;
 
 const dx=e.clientX-startX;
 const dy=e.clientY-startY;
 
-if(dx>65 && Math.abs(dy)<65){
+element.style.transform="";
 
-const m=messageCache[id];
-
-if(m){
-showReplyPreview(m,id);
+if(longPressed){
+e.preventDefault();
+return;
 }
 
+if(dx>65 && Math.abs(dx)>Math.abs(dy)*1.2){
+setReply(id);
 }
 
 });
 
+
 element.addEventListener("pointercancel",function(){
 
+pointerActive=false;
 clearLongPress();
 element.style.transform="";
 
 });
 
+
 element.addEventListener("contextmenu",function(e){
 
 e.preventDefault();
+showMessageMenu(id,e.clientX,e.clientY);
 
+});
+
+}
+
+
+/* SHOW MESSAGE MENU */
+
+function showMessageMenu(id,x,y){
+
+if(!messageCache[id])return;
+
+selectedMessageId=id;
+
+const myName=localStorage.getItem("lezzfi_name");
+const myId=getUserId(myName);
+const senderId=getUserId(messageCache[id].name || "");
+const isMe=senderId===myId;
+
+document.getElementById("editOption").style.display=
+isMe?"block":"none";
+
+document.getElementById("deleteOption").textContent="🗑 Delete";
+
+messageMenu.style.display="block";
+menuBackdrop.style.display="block";
+
+const menuWidth=190;
+const menuHeight=isMe?190:145;
+
+let left=x;
+let top=y;
+
+if(left+menuWidth>window.innerWidth-8){
+left=window.innerWidth-menuWidth-8;
+}
+
+if(top+menuHeight>window.innerHeight-8){
+top=window.innerHeight-menuHeight-8;
+}
+
+left=Math.max(8,left);
+top=Math.max(8,top);
+
+messageMenu.style.left=left+"px";
+messageMenu.style.top=top+"px";
+
+}
+
+
+/* HIDE MENU */
+
+function hideMessageMenu(){
+
+messageMenu.style.display="none";
+menuBackdrop.style.display="none";
+selectedMessageId=null;
+
+}
+
+menuBackdrop.addEventListener("click",hideMessageMenu);
+
+
+/* COPY */
+
+document.getElementById("copyOption").addEventListener("click",async function(){
+
+const m=messageCache[selectedMessageId];
+if(!m)return;
+
+const text=m.message || "";
+
+try{
+
+if(navigator.clipboard && window.isSecureContext){
+await navigator.clipboard.writeText(text);
+}else{
+
+const temp=document.createElement("textarea");
+temp.value=text;
+temp.style.position="fixed";
+temp.style.opacity="0";
+document.body.appendChild(temp);
+temp.select();
+
+const success=document.execCommand("copy");
+temp.remove();
+
+if(!success)throw new Error("Copy failed");
+
+}
+
+hideMessageMenu();
+
+}catch(error){
+
+console.error(error);
+alert("Copy failed. Please try again.");
+
+}
+
+});
+
+
+/* EDIT */
+
+document.getElementById("editOption").addEventListener("click",async function(){
+
+const id=selectedMessageId;
 const m=messageCache[id];
 
-if(m){
-showMessageMenu(id,m,e.clientX,e.clientY);
+if(!m)return;
+
+const myId=getUserId(localStorage.getItem("lezzfi_name"));
+
+if(getUserId(m.name)!==myId){
+hideMessageMenu();
+alert("You can only edit your own messages.");
+return;
+}
+
+hideMessageMenu();
+
+const newText=prompt("Edit your message:",m.message || "");
+
+if(newText===null)return;
+
+const editedText=newText.trim();
+
+if(!editedText){
+alert("Message cannot be empty.");
+return;
+}
+
+try{
+
+await update(ref(db,"messages/"+id),{
+message:editedText,
+edited:true
+});
+
+}catch(error){
+
+console.error(error);
+alert("Edit failed: "+error.message);
+
+}
+
+});
+
+
+/* REPLY OPTION */
+
+document.getElementById("replyOption").addEventListener("click",function(){
+
+const id=selectedMessageId;
+
+if(!id)return;
+
+hideMessageMenu();
+setReply(id);
+
+});
+
+
+/* DELETE MENU */
+
+document.getElementById("deleteOption").addEventListener("click",function(){
+
+if(!selectedMessageId)return;
+
+const id=selectedMessageId;
+
+hideMessageMenu();
+
+showDeleteMenu(id);
+
+});
+
+
+/* DELETE SUBMENU */
+
+function showDeleteMenu(id){
+
+selectedMessageId=id;
+
+const m=messageCache[id];
+if(!m)return;
+
+const myId=getUserId(localStorage.getItem("lezzfi_name"));
+const isMe=getUserId(m.name || "")===myId;
+
+messageMenu.innerHTML="";
+
+const forMe=document.createElement("button");
+forMe.className="menu-option delete-option";
+forMe.textContent="Delete for Me";
+
+const forEveryone=document.createElement("button");
+forEveryone.className="menu-option delete-option";
+forEveryone.textContent="Delete for Everyone";
+
+messageMenu.appendChild(forMe);
+messageMenu.appendChild(forEveryone);
+
+messageMenu.style.display="block";
+menuBackdrop.style.display="block";
+
+forMe.addEventListener("click",async function(){
+
+try{
+
+await update(ref(db,"messages/"+id+"/deletedFor"),{
+[myId]:true
+});
+
+hideMessageMenu();
+
+}catch(error){
+
+console.error(error);
+hideMessageMenu();
+alert("Delete failed: "+error.message);
+
+}
+
+});
+
+
+forEveryone.addEventListener("click",async function(){
+
+if(!isMe){
+hideMessageMenu();
+alert("You can only delete your own message for everyone.");
+return;
+}
+
+if(!confirm("Delete this message for everyone?")){
+hideMessageMenu();
+return;
+}
+
+try{
+
+await remove(ref(db,"messages/"+id));
+hideMessageMenu();
+
+}catch(error){
+
+console.error(error);
+hideMessageMenu();
+alert("Delete failed: "+error.message);
+
 }
 
 });
@@ -1338,30 +1414,123 @@ showMessageMenu(id,m,e.clientX,e.clientY);
 }
 
 
-/* MESSAGE CACHE */
+/* RESTORE MAIN MENU AFTER SUBMENU CLOSE */
 
-const messageCache={};
+menuBackdrop.addEventListener("click",function(){
+
+messageMenu.innerHTML=`
+<button class="menu-option" id="copyOption">📋 Copy</button>
+<button class="menu-option" id="editOption">✏️ Edit</button>
+<button class="menu-option" id="replyOption">↩ Reply</button>
+<button class="menu-option delete-option" id="deleteOption">🗑 Delete</button>
+`;
+
+attachMenuActions();
+
+});
 
 
-/* UPDATE CACHE FROM DATABASE */
+/* MENU ACTIONS REATTACH */
 
-const originalRenderMessage=renderMessage;
+function attachMenuActions(){
 
-function renderMessageCached(id,m){
+document.getElementById("copyOption").addEventListener("click",async function(){
 
+const m=messageCache[selectedMessageId];
 if(!m)return;
 
-messageCache[id]=m;
+try{
 
-originalRenderMessage(id,m);
+if(navigator.clipboard && window.isSecureContext){
+await navigator.clipboard.writeText(m.message || "");
+}else{
+const temp=document.createElement("textarea");
+temp.value=m.message || "";
+document.body.appendChild(temp);
+temp.select();
+document.execCommand("copy");
+temp.remove();
+}
+
+hideMessageMenu();
+
+}catch(error){
+alert("Copy failed.");
+}
+
+});
+
+
+document.getElementById("editOption").addEventListener("click",function(){
+
+const id=selectedMessageId;
+const m=messageCache[id];
+if(!m)return;
+
+const myId=getUserId(localStorage.getItem("lezzfi_name"));
+
+if(getUserId(m.name)!==myId){
+hideMessageMenu();
+alert("You can only edit your own messages.");
+return;
+}
+
+hideMessageMenu();
+
+const newText=prompt("Edit your message:",m.message || "");
+if(newText===null)return;
+
+const editedText=newText.trim();
+
+if(!editedText){
+alert("Message cannot be empty.");
+return;
+}
+
+update(ref(db,"messages/"+id),{
+message:editedText,
+edited:true
+}).catch(error=>alert("Edit failed: "+error.message));
+
+});
+
+
+document.getElementById("replyOption").addEventListener("click",function(){
+
+const id=selectedMessageId;
+if(!id)return;
+
+hideMessageMenu();
+setReply(id);
+
+});
+
+
+document.getElementById("deleteOption").addEventListener("click",function(){
+
+const id=selectedMessageId;
+if(!id)return;
+
+hideMessageMenu();
+showDeleteMenu(id);
+
+});
 
 }
 
 
-/* Replace listeners with cached rendering */
+/* MENU RESTORE WHEN HIDDEN */
 
-function refreshMessageListeners(){
+const originalHideMessageMenu=hideMessageMenu;
 
+function restoreMainMenu(){
+messageMenu.innerHTML=`
+<button class="menu-option" id="copyOption">📋 Copy</button>
+<button class="menu-option" id="editOption">✏️ Edit</button>
+<button class="menu-option" id="replyOption">↩ Reply</button>
+<button class="menu-option delete-option" id="deleteOption">🗑 Delete</button>
+`;
+attachMenuActions();
 }
 
 
@@ -1372,13 +1541,9 @@ window.openAdmin=function(){
 const pass=prompt("Admin Password");
 
 if(pass==="AP162905"){
-
 document.getElementById("adminPanel").style.display="block";
-
 }else if(pass!==null){
-
 alert("Wrong Password");
-
 }
 
 };
@@ -1416,22 +1581,21 @@ alert("Delete failed: "+error.message);
 };
 
 
-/* CLOSE MENUS */
+/* ESCAPE KEY + SCROLL MENU CLOSE */
 
-document.addEventListener("click",function(e){
+document.addEventListener("keydown",function(e){
 
-if(
-!e.target.closest("#messageMenu") &&
-!e.target.closest("#deleteMenu")
-){
-
-hideMenus();
-
+if(e.key==="Escape"){
+hideMessageMenu();
 }
 
 });
 
-document.getElementById("chat").addEventListener("scroll",hideMenus);
+chatBox.addEventListener("scroll",function(){
+if(messageMenu.style.display==="block"){
+hideMessageMenu();
+}
+});
 
 </script>
 
