@@ -58,7 +58,7 @@ padding:0 17px;
 outline:none;
 }
 
-/* PREMIUM PHOTO SELECT */
+/* PROFILE PHOTO */
 
 .photo-row{
 width:100%;
@@ -86,13 +86,9 @@ box-shadow:0 5px 18px rgba(37,99,235,.25);
 transition:.2s;
 }
 
-#photoPicker:active{
-transform:scale(.97);
-}
+#photoPicker:active{transform:scale(.97)}
 
-.photo-icon{
-font-size:20px;
-}
+.photo-icon{font-size:20px}
 
 #photoLabel{
 white-space:nowrap;
@@ -188,7 +184,7 @@ padding:15px;
 scrollbar-width:thin;
 }
 
-/* SMALL MESSAGE CARDS */
+/* MESSAGE CARDS */
 
 .msg{
 max-width:78%;
@@ -196,6 +192,11 @@ padding:10px;
 margin:8px 0;
 border-radius:16px;
 word-wrap:break-word;
+position:relative;
+touch-action:pan-y;
+user-select:none;
+-webkit-user-select:none;
+transition:transform .15s;
 }
 
 .me{
@@ -240,6 +241,7 @@ margin-bottom:5px;
 font-size:15px;
 line-height:1.4;
 overflow-wrap:anywhere;
+white-space:pre-wrap;
 }
 
 .meta{
@@ -260,6 +262,85 @@ font-size:10px;
 opacity:.7;
 }
 
+.edited{
+font-size:9px;
+opacity:.65;
+}
+
+/* REPLY QUOTE */
+
+.reply-quote{
+padding:7px 9px;
+margin-bottom:8px;
+border-left:3px solid #93c5fd;
+background:rgba(0,0,0,.17);
+border-radius:5px;
+cursor:pointer;
+overflow:hidden;
+}
+
+.reply-quote-name{
+font-size:11px;
+font-weight:bold;
+color:#bfdbfe;
+margin-bottom:3px;
+}
+
+.reply-quote-text{
+font-size:12px;
+opacity:.85;
+overflow:hidden;
+white-space:nowrap;
+text-overflow:ellipsis;
+}
+
+/* REPLY PREVIEW */
+
+#replyPreview{
+display:none;
+flex-shrink:0;
+align-items:center;
+gap:10px;
+padding:10px 15px;
+background:rgba(20,39,72,.97);
+border-top:1px solid rgba(255,255,255,.1);
+}
+
+.reply-preview-line{
+width:3px;
+height:36px;
+border-radius:5px;
+background:#60a5fa;
+}
+
+.reply-preview-content{
+flex:1;
+min-width:0;
+}
+
+#replyPreviewName{
+font-size:12px;
+font-weight:bold;
+color:#93c5fd;
+margin-bottom:4px;
+}
+
+#replyPreviewText{
+font-size:12px;
+opacity:.8;
+white-space:nowrap;
+overflow:hidden;
+text-overflow:ellipsis;
+}
+
+#cancelReply{
+border:0;
+background:transparent;
+color:white;
+font-size:22px;
+padding:5px 10px;
+}
+
 /* ADMIN */
 
 #adminPanel{
@@ -278,7 +359,7 @@ background:#dc2626;
 color:white;
 }
 
-/* MESSAGE INPUT - UNCHANGED */
+/* MESSAGE INPUT */
 
 #bottom{
 flex-shrink:0;
@@ -314,6 +395,52 @@ font-weight:600;
 }
 
 button{cursor:pointer}
+
+/* MESSAGE MENU */
+
+#messageMenu{
+display:none;
+position:fixed;
+z-index:9999;
+min-width:165px;
+padding:6px;
+border:1px solid rgba(255,255,255,.15);
+border-radius:13px;
+background:#172945;
+box-shadow:0 12px 35px rgba(0,0,0,.5);
+}
+
+.menu-option{
+width:100%;
+display:block;
+padding:12px 13px;
+border:0;
+border-radius:8px;
+background:transparent;
+color:white;
+text-align:left;
+font-size:14px;
+}
+
+.menu-option:active{
+background:rgba(255,255,255,.12);
+}
+
+.menu-option.danger{color:#fca5a5}
+
+/* DELETE SUBMENU */
+
+#deleteMenu{
+display:none;
+position:fixed;
+z-index:10000;
+min-width:190px;
+padding:6px;
+border:1px solid rgba(255,255,255,.15);
+border-radius:13px;
+background:#172945;
+box-shadow:0 12px 35px rgba(0,0,0,.5);
+}
 
 @media(max-height:650px){
 #join{padding-top:35px}
@@ -352,15 +479,9 @@ autocomplete="name"
 
 </div>
 
-<input
-id="photoFile"
-type="file"
-accept="image/*"
->
+<input id="photoFile" type="file" accept="image/*">
 
-<button id="joinBtn" onclick="joinChat()">
-Join Chat
-</button>
+<button id="joinBtn" onclick="joinChat()">Join Chat</button>
 
 </div>
 
@@ -370,11 +491,8 @@ Join Chat
 <div id="chatPage">
 
 <header>
-
 <button class="top-btn" onclick="openAdmin()">ꑭ</button>
-
 <button class="top-btn" onclick="logout()">→</button>
-
 </header>
 
 <div id="adminPanel">
@@ -383,17 +501,49 @@ Join Chat
 
 <div id="chat"></div>
 
+<!-- REPLY PREVIEW -->
+
+<div id="replyPreview">
+
+<div class="reply-preview-line"></div>
+
+<div class="reply-preview-content">
+<div id="replyPreviewName"></div>
+<div id="replyPreviewText"></div>
+</div>
+
+<button id="cancelReply" onclick="cancelReply()">×</button>
+
+</div>
+
 <div id="bottom">
 
-<input
-id="message"
-placeholder="Type message..."
-autocomplete="off"
->
+<input id="message" placeholder="Type message..." autocomplete="off">
 
 <button onclick="sendMsg()">Send</button>
 
 </div>
+
+</div>
+
+
+<!-- MESSAGE OPTIONS -->
+
+<div id="messageMenu">
+
+<button class="menu-option" onclick="editSelectedMessage()">✏️ Edit</button>
+
+<button class="menu-option" onclick="replySelectedMessage()">↩️ Reply</button>
+
+<button class="menu-option danger" onclick="openDeleteMenu()">🗑️ Delete</button>
+
+</div>
+
+<div id="deleteMenu">
+
+<button class="menu-option" onclick="deleteForMe()">Delete for Me</button>
+
+<button class="menu-option danger" onclick="deleteForEveryone()">Delete for Everyone</button>
 
 </div>
 
@@ -410,8 +560,10 @@ push,
 set,
 get,
 remove,
+update,
 onChildAdded,
-onChildChanged
+onChildChanged,
+onChildRemoved
 }
 from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
@@ -421,19 +573,12 @@ from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 const firebaseConfig = {
 
 apiKey:"AIzaSyDN_rycfVW0HrqAlIIHfWVqumhAPQfetLs",
-
 authDomain:"lezz-fi.firebaseapp.com",
-
 databaseURL:"https://lezz-fi-default-rtdb.firebaseio.com",
-
 projectId:"lezz-fi",
-
 storageBucket:"lezz-fi.firebasestorage.app",
-
 messagingSenderId:"156046703842",
-
 appId:"1:156046703842:web:482610a2c1180dadffb2bb",
-
 measurementId:"G-F62GEFZ0JV"
 
 };
@@ -454,7 +599,7 @@ const DEFAULT_AVATAR=
 /* USER ID */
 
 function getUserId(name){
-return name.toLowerCase().replace(/\s+/g,"");
+return (name || "").toLowerCase().replace(/\s+/g,"");
 }
 
 
@@ -500,7 +645,7 @@ document.getElementById("photoLabel").textContent="Photo Selected ✓";
 });
 
 
-/* UPLOAD PHOTO TO CLOUDINARY */
+/* UPLOAD PHOTO */
 
 async function uploadPhoto(file){
 
@@ -520,11 +665,7 @@ body:formData
 const result=await response.json();
 
 if(!response.ok || !result.secure_url){
-
-throw new Error(
-result.error?.message || "Cloudinary upload failed."
-);
-
+throw new Error(result.error?.message || "Cloudinary upload failed.");
 }
 
 return result.secure_url;
@@ -536,9 +677,7 @@ return result.secure_url;
 
 window.joinChat=async function(){
 
-const name=document
-.getElementById("username")
-.value.trim();
+const name=document.getElementById("username").value.trim();
 
 const file=photoFile.files[0];
 
@@ -555,21 +694,15 @@ btn.textContent="Please wait...";
 try{
 
 const username=getUserId(name);
-
 const userRef=ref(db,"users/"+username);
-
 const snap=await get(userRef);
 
 let photo="";
 
 if(file){
-
 photo=await uploadPhoto(file);
-
 }else if(snap.exists()){
-
 photo=snap.val().photo || "";
-
 }
 
 await set(userRef,{
@@ -581,7 +714,6 @@ localStorage.setItem("lezzfi_name",name);
 localStorage.setItem("lezzfi_photo",photo);
 
 document.getElementById("join").style.display="none";
-
 document.getElementById("chatPage").style.display="flex";
 
 startChat();
@@ -589,7 +721,6 @@ startChat();
 }catch(error){
 
 console.error(error);
-
 alert("Login failed: "+error.message);
 
 }finally{
@@ -611,7 +742,6 @@ const savedName=localStorage.getItem("lezzfi_name");
 if(savedName){
 
 document.getElementById("join").style.display="none";
-
 document.getElementById("chatPage").style.display="flex";
 
 startChat();
@@ -630,15 +760,16 @@ chatStarted=true;
 const messagesRef=ref(db,"messages");
 
 onChildAdded(messagesRef,(data)=>{
-
 renderMessage(data.key,data.val());
-
 });
 
 onChildChanged(messagesRef,(data)=>{
+renderMessage(data.key,data.val());
+});
 
-updateSeen(data.key,data.val());
-
+onChildRemoved(messagesRef,(data)=>{
+const element=document.getElementById("msg-"+data.key);
+if(element)element.remove();
 });
 
 }
@@ -651,27 +782,33 @@ function renderMessage(id,m){
 if(!m)return;
 
 const myName=localStorage.getItem("lezzfi_name");
+if(!myName)return;
 
 const myId=getUserId(myName);
 
 const senderId=getUserId(m.name || "");
-
 const isMe=senderId===myId;
 
-const div=document.createElement("div");
+let div=document.getElementById("msg-"+id);
 
+/* DELETE FOR ME */
+
+if(m.deletedFor && m.deletedFor[myId]){
+if(div)div.remove();
+return;
+}
+
+if(!div){
+
+div=document.createElement("div");
+div.id="msg-"+id;
 div.className="msg "+(isMe?"me":"other");
 
-div.id="msg-"+id;
-
 const layout=document.createElement("div");
-
 layout.className="msg-layout";
 
 const img=document.createElement("img");
-
 img.className="profile-img";
-
 img.src=m.photo || DEFAULT_AVATAR;
 
 img.onerror=function(){
@@ -679,70 +816,111 @@ this.src=DEFAULT_AVATAR;
 };
 
 const content=document.createElement("div");
-
 content.className="msg-content";
 
 const username=document.createElement("div");
-
 username.className="name";
 
-username.textContent=m.name || "Unknown";
+const quote=document.createElement("div");
+quote.className="reply-quote";
+quote.style.display="none";
+
+const quoteName=document.createElement("div");
+quoteName.className="reply-quote-name";
+
+const quoteText=document.createElement("div");
+quoteText.className="reply-quote-text";
+
+quote.appendChild(quoteName);
+quote.appendChild(quoteText);
+
+quote.addEventListener("click",function(){
+if(m.replyTo && m.replyTo.id){
+const target=document.getElementById("msg-"+m.replyTo.id);
+if(target){
+target.scrollIntoView({behavior:"smooth",block:"center"});
+target.style.outline="2px solid #93c5fd";
+setTimeout(()=>target.style.outline="",1200);
+}
+}
+});
 
 const message=document.createElement("div");
-
 message.className="message-text";
 
-message.textContent=m.message || "";
-
 const meta=document.createElement("div");
-
 meta.className="meta";
 
 const seen=document.createElement("span");
-
 seen.className="seen";
-
 seen.id="seen-"+id;
 
-const time=document.createElement("span");
+const edited=document.createElement("span");
+edited.className="edited";
+edited.id="edited-"+id;
 
+const time=document.createElement("span");
 time.className="time";
 
-time.textContent=m.time || "";
-
 meta.appendChild(seen);
+meta.appendChild(edited);
 meta.appendChild(time);
 
 content.appendChild(username);
+content.appendChild(quote);
 content.appendChild(message);
 content.appendChild(meta);
 
 layout.appendChild(img);
 layout.appendChild(content);
-
 div.appendChild(layout);
 
 document.getElementById("chat").appendChild(div);
 
-updateSeen(id,m);
-
-
-/* MARK OTHER MESSAGE AS SEEN */
-
-if(!isMe && m.message){
-
-set(
-ref(db,"messages/"+id+"/seenBy/"+myId),
-true
-).catch(err=>{
-console.error("Seen update failed:",err);
-});
+setupMessageGestures(div,id);
 
 }
 
-const chat=document.getElementById("chat");
+/* UPDATE EXISTING MESSAGE */
 
-chat.scrollTop=chat.scrollHeight;
+div.className="msg "+(isMe?"me":"other");
+
+div.querySelector(".name").textContent=m.name || "Unknown";
+
+div.querySelector(".message-text").textContent=m.message || "";
+
+div.querySelector(".time").textContent=m.time || "";
+
+div.querySelector(".edited").textContent=m.edited?"Edited":"";
+
+const quote=div.querySelector(".reply-quote");
+
+if(m.replyTo){
+
+quote.style.display="block";
+
+quote.querySelector(".reply-quote-name").textContent=
+m.replyTo.name || "Unknown";
+
+quote.querySelector(".reply-quote-text").textContent=
+m.replyTo.message || "";
+
+}else{
+
+quote.style.display="none";
+
+}
+
+updateSeen(id,m);
+
+/* MARK OTHER MESSAGE AS SEEN */
+
+if(!isMe && m.message && !(m.seenBy && m.seenBy[myId])){
+
+set(ref(db,"messages/"+id+"/seenBy/"+myId),true)
+.catch(err=>console.error("Seen update failed:",err));
+
+}
 
 }
 
@@ -756,7 +934,6 @@ const myName=localStorage.getItem("lezzfi_name");
 if(!myName || !m)return;
 
 const myId=getUserId(myName);
-
 const senderId=getUserId(m.name || "");
 
 const seenElement=document.getElementById("seen-"+id);
@@ -764,19 +941,14 @@ const seenElement=document.getElementById("seen-"+id);
 if(!seenElement)return;
 
 if(senderId!==myId){
-
 seenElement.textContent="";
-
 return;
-
 }
 
 const seenBy=m.seenBy || {};
 
 const someoneSeen=Object.keys(seenBy).some(
-
 userId=>userId!==myId && seenBy[userId]===true
-
 );
 
 seenElement.textContent=someoneSeen?"Seen":"";
@@ -784,49 +956,72 @@ seenElement.textContent=someoneSeen?"Seen":"";
 }
 
 
-/* SEND MESSAGE */
+/* TIME FORMAT */
 
-window.sendMsg=function(){
-
-const name=localStorage.getItem("lezzfi_name");
-
-const message=document
-.getElementById("message")
-.value.trim();
-
-if(!message)return;
+function getMessageTime(){
 
 const now=new Date();
 
-const time=now.toLocaleTimeString("en-GB",{
-
+return now.toLocaleDateString("en-GB",{
+day:"2-digit",
+month:"short"
+})+" • "+now.toLocaleTimeString("en-GB",{
 hour:"2-digit",
 minute:"2-digit",
 hour12:false
-
 });
 
-push(ref(db,"messages"),{
+}
+
+
+/* SEND MESSAGE */
+
+window.sendMsg=async function(){
+
+const name=localStorage.getItem("lezzfi_name");
+
+const input=document.getElementById("message");
+const message=input.value.trim();
+
+if(!message)return;
+
+const myId=getUserId(name);
+
+const data={
 
 name:name,
-
 photo:localStorage.getItem("lezzfi_photo") || "",
-
 message:message,
-
-time:time,
-
+time:getMessageTime(),
 seenBy:{}
 
-}).catch(error=>{
+};
+
+/* REPLY DATA */
+
+if(replyTarget){
+
+data.replyTo={
+id:replyTarget.id,
+name:replyTarget.name,
+message:replyTarget.message
+};
+
+}
+
+try{
+
+await push(ref(db,"messages"),data);
+
+input.value="";
+cancelReply();
+
+}catch(error){
 
 console.error(error);
-
 alert("Message could not be sent.");
 
-});
-
-document.getElementById("message").value="";
+}
 
 };
 
@@ -837,14 +1032,337 @@ document.getElementById("message")
 .addEventListener("keydown",function(e){
 
 if(e.key==="Enter" && !e.shiftKey){
-
 e.preventDefault();
-
 window.sendMsg();
+}
+
+});
+
+
+/* REPLY SYSTEM */
+
+let replyTarget=null;
+
+function showReplyPreview(m,id){
+
+replyTarget={
+id:id,
+name:m.name || "Unknown",
+message:m.message || ""
+};
+
+document.getElementById("replyPreviewName").textContent=
+"Replying to "+replyTarget.name;
+
+document.getElementById("replyPreviewText").textContent=
+replyTarget.message;
+
+document.getElementById("replyPreview").style.display="flex";
+
+document.getElementById("message").focus();
+
+}
+
+window.cancelReply=function(){
+
+replyTarget=null;
+document.getElementById("replyPreview").style.display="none";
+
+};
+
+
+/* MESSAGE MENU */
+
+let selectedMessageId=null;
+let selectedMessageData=null;
+
+function hideMenus(){
+
+document.getElementById("messageMenu").style.display="none";
+document.getElementById("deleteMenu").style.display="none";
+
+}
+
+function showMessageMenu(id,m,x,y){
+
+selectedMessageId=id;
+selectedMessageData=m;
+
+const menu=document.getElementById("messageMenu");
+
+document.getElementById("deleteMenu").style.display="none";
+
+menu.style.display="block";
+
+const width=menu.offsetWidth;
+const height=menu.offsetHeight;
+
+menu.style.left=Math.max(8,Math.min(x,window.innerWidth-width-8))+"px";
+menu.style.top=Math.max(8,Math.min(y,window.innerHeight-height-8))+"px";
+
+}
+
+window.editSelectedMessage=async function(){
+
+hideMenus();
+
+if(!selectedMessageId || !selectedMessageData)return;
+
+const myName=localStorage.getItem("lezzfi_name");
+
+if(getUserId(selectedMessageData.name)!==getUserId(myName)){
+alert("You can only edit your own messages.");
+return;
+}
+
+const newMessage=prompt("Edit your message:",selectedMessageData.message || "");
+
+if(newMessage===null)return;
+
+const text=newMessage.trim();
+
+if(!text)return;
+
+try{
+
+await update(ref(db,"messages/"+selectedMessageId),{
+message:text,
+edited:true
+});
+
+}catch(error){
+
+alert("Edit failed: "+error.message);
+
+}
+
+};
+
+
+window.replySelectedMessage=function(){
+
+hideMenus();
+
+if(!selectedMessageId || !selectedMessageData)return;
+
+showReplyPreview(selectedMessageData,selectedMessageId);
+
+};
+
+
+window.openDeleteMenu=function(){
+
+const menu=document.getElementById("messageMenu");
+const sub=document.getElementById("deleteMenu");
+
+const rect=menu.getBoundingClientRect();
+
+menu.style.display="none";
+sub.style.display="block";
+
+const width=sub.offsetWidth;
+const height=sub.offsetHeight;
+
+sub.style.left=Math.max(8,Math.min(rect.left,window.innerWidth-width-8))+"px";
+sub.style.top=Math.max(8,Math.min(rect.top,window.innerHeight-height-8))+"px";
+
+};
+
+
+/* DELETE FOR ME */
+
+window.deleteForMe=async function(){
+
+hideMenus();
+
+if(!selectedMessageId)return;
+
+const myId=getUserId(localStorage.getItem("lezzfi_name"));
+
+try{
+
+await set(
+ref(db,"messages/"+selectedMessageId+"/deletedFor/"+myId),
+true
+);
+
+}catch(error){
+
+alert("Delete failed: "+error.message);
+
+}
+
+};
+
+
+/* DELETE FOR EVERYONE */
+
+window.deleteForEveryone=async function(){
+
+hideMenus();
+
+if(!selectedMessageId || !selectedMessageData)return;
+
+const myId=getUserId(localStorage.getItem("lezzfi_name"));
+
+if(getUserId(selectedMessageData.name)!==myId){
+
+alert("You can only delete your own message for everyone.");
+return;
+
+}
+
+if(!confirm("Delete this message for everyone?"))return;
+
+try{
+
+await remove(ref(db,"messages/"+selectedMessageId));
+
+}catch(error){
+
+alert("Delete failed: "+error.message);
+
+}
+
+};
+
+
+/* SWIPE + LONG PRESS */
+
+function setupMessageGestures(element,id){
+
+let startX=0;
+let startY=0;
+let currentX=0;
+let startTime=0;
+let longPressTimer=null;
+let longPressed=false;
+let swiping=false;
+
+function clearLongPress(){
+if(longPressTimer){
+clearTimeout(longPressTimer);
+longPressTimer=null;
+}
+}
+
+element.addEventListener("pointerdown",function(e){
+
+if(e.target.closest(".reply-quote"))return;
+
+startX=e.clientX;
+startY=e.clientY;
+currentX=0;
+startTime=Date.now();
+longPressed=false;
+swiping=false;
+
+clearLongPress();
+
+longPressTimer=setTimeout(()=>{
+
+longPressed=true;
+
+const msg=messageCache[id];
+
+if(msg){
+showMessageMenu(id,msg,e.clientX,e.clientY);
+}
+
+},550);
+
+});
+
+element.addEventListener("pointermove",function(e){
+
+const dx=e.clientX-startX;
+const dy=e.clientY-startY;
+
+if(Math.abs(dx)>10 || Math.abs(dy)>10){
+clearLongPress();
+}
+
+if(Math.abs(dx)>Math.abs(dy) && dx>0){
+
+swiping=true;
+currentX=Math.min(dx,100);
+
+element.style.transform=`translateX(${currentX*.45}px)`;
 
 }
 
 });
+
+element.addEventListener("pointerup",function(e){
+
+clearLongPress();
+
+element.style.transform="";
+
+if(longPressed)return;
+
+const dx=e.clientX-startX;
+const dy=e.clientY-startY;
+
+if(dx>65 && Math.abs(dy)<65){
+
+const m=messageCache[id];
+
+if(m){
+showReplyPreview(m,id);
+}
+
+}
+
+});
+
+element.addEventListener("pointercancel",function(){
+
+clearLongPress();
+element.style.transform="";
+
+});
+
+element.addEventListener("contextmenu",function(e){
+
+e.preventDefault();
+
+const m=messageCache[id];
+
+if(m){
+showMessageMenu(id,m,e.clientX,e.clientY);
+}
+
+});
+
+}
+
+
+/* MESSAGE CACHE */
+
+const messageCache={};
+
+
+/* UPDATE CACHE FROM DATABASE */
+
+const originalRenderMessage=renderMessage;
+
+function renderMessageCached(id,m){
+
+if(!m)return;
+
+messageCache[id]=m;
+
+originalRenderMessage(id,m);
+
+}
+
+
+/* Replace listeners with cached rendering */
+
+function refreshMessageListeners(){
+
+}
 
 
 /* ADMIN */
@@ -871,7 +1389,6 @@ alert("Wrong Password");
 window.logout=function(){
 
 localStorage.removeItem("lezzfi_name");
-
 localStorage.removeItem("lezzfi_photo");
 
 location.reload();
@@ -887,21 +1404,34 @@ if(confirm("Delete ALL chats?")){
 
 remove(ref(db,"messages"))
 .then(()=>{
-
 alert("All Chats Deleted");
-
 location.reload();
-
 })
 .catch(error=>{
-
 alert("Delete failed: "+error.message);
-
 });
 
 }
 
 };
+
+
+/* CLOSE MENUS */
+
+document.addEventListener("click",function(e){
+
+if(
+!e.target.closest("#messageMenu") &&
+!e.target.closest("#deleteMenu")
+){
+
+hideMenus();
+
+}
+
+});
+
+document.getElementById("chat").addEventListener("scroll",hideMenus);
 
 </script>
 
