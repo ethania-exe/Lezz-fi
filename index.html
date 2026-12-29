@@ -14,23 +14,71 @@ box-sizing:border-box;
 body{
 margin:0;
 font-family:Arial,sans-serif;
-background:#0f172a;
+background:
+radial-gradient(ellipse at 50% 20%,rgba(37,99,235,.20),transparent 55%),
+radial-gradient(ellipse at 90% 90%,rgba(30,64,175,.15),transparent 50%),
+linear-gradient(145deg,#080f20,#101c36,#0b1429);
 color:white;
+min-height:100vh;
 }
 
 #join{
 display:flex;
 flex-direction:column;
-max-width:320px;
-margin:80px auto;
-gap:10px;
-padding:10px;
+max-width:520px;
+width:85%;
+margin:0 auto;
+padding-top:105px;
+gap:16px;
 }
 
-#join input,#join button,#join select{
-padding:12px;
+#join h2{
+text-align:center;
+font-size:32px;
+letter-spacing:.5px;
+margin-bottom:35px;
+}
+
+#join p{
+text-align:center;
+opacity:.65;
+letter-spacing:2px;
+font-size:16px;
+margin-bottom:25px;
+}
+
+#join input{
+padding:17px 20px;
 border:none;
-border-radius:10px;
+border-radius:16px;
+background:#fff;
+color:#111827;
+font-size:16px;
+outline:none;
+width:100%;
+}
+
+#join input:focus{
+box-shadow:0 0 0 3px rgba(59,130,246,.25);
+}
+
+#join button{
+padding:17px;
+border:1px solid rgba(147,197,253,.4);
+border-radius:16px;
+background:linear-gradient(135deg,#3b82f6,#2563eb,#1d4ed8);
+color:white;
+font-size:17px;
+font-weight:600;
+cursor:pointer;
+box-shadow:
+0 7px 25px rgba(37,99,235,.3),
+inset 0 1px 1px rgba(255,255,255,.25);
+transition:all .25s ease;
+}
+
+#join button:active{
+transform:scale(.97);
 }
 
 #chatPage{
@@ -38,7 +86,7 @@ display:none;
 }
 
 header{
-background:#111827;
+background:rgba(17,24,39,.85);
 padding:15px;
 display:flex;
 justify-content:space-between;
@@ -55,18 +103,12 @@ align-items:center;
 color:white;
 font-size:22px;
 cursor:pointer;
-
 background:rgba(255,255,255,.08);
 border:1px solid rgba(255,255,255,.25);
 border-radius:12px;
-
 backdrop-filter:blur(12px);
 -webkit-backdrop-filter:blur(12px);
-
-box-shadow:
-inset 0 1px 1px rgba(255,255,255,.15),
-0 3px 10px rgba(0,0,0,.15);
-
+box-shadow:inset 0 1px 1px rgba(255,255,255,.15);
 transition:.25s;
 }
 
@@ -168,6 +210,7 @@ font-size:15px;
 button{
 cursor:pointer;
 }
+
 </style>
 </head>
 
@@ -177,9 +220,7 @@ cursor:pointer;
 
 <h2>Lezz-fi Chat</h2>
 
-<p style="text-align:center;opacity:.7;">
-MADE BY MAHIN
-</p>
+<p>MADE BY MAHIN</p>
 
 <input id="username" placeholder="Enter your name">
 
@@ -194,28 +235,19 @@ MADE BY MAHIN
 
 <header>
 
-<button class="top-btn" onclick="openAdmin()">
-ꑭ
-</button>
+<button class="top-btn" onclick="openAdmin()">ꑭ</button>
 
-<button class="top-btn" onclick="logout()">
-→
-</button>
+<button class="top-btn" onclick="logout()">→</button>
 
 </header>
 
-
 <div id="adminPanel">
 
-<button onclick="clearAllChats()">
-🗑️ Clear All Chats
-</button>
+<button onclick="clearAllChats()">🗑️ Clear All Chats</button>
 
 </div>
 
-
 <div id="chat"></div>
-
 
 <div id="bottom">
 
@@ -260,22 +292,15 @@ measurementId: "G-F62GEFZ0JV"
 
 };
 
-
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
 const dbRef = ref(db);
 
 
-// Username ID
-
 function getUserId(name){
-
 return name.toLowerCase().replace(/\s+/g,'');
-
 }
 
-
-// Join Chat
 
 window.joinChat = async function(){
 
@@ -307,15 +332,12 @@ localStorage.setItem("lezzfi_name",name);
 localStorage.setItem("lezzfi_photo",photoUrl);
 
 document.getElementById("join").style.display="none";
-
 document.getElementById("chatPage").style.display="block";
 
 startChat();
 
 };
 
-
-// Saved Login
 
 let chatStarted = false;
 
@@ -325,15 +347,12 @@ localStorage.getItem("lezzfi_name");
 if(savedName){
 
 document.getElementById("join").style.display="none";
-
 document.getElementById("chatPage").style.display="block";
 
 startChat();
 
 }
 
-
-// Start Chat
 
 function startChat(){
 
@@ -344,21 +363,15 @@ chatStarted = true;
 const messagesRef = ref(db,"messages");
 
 onChildAdded(messagesRef,(data)=>{
-
 renderMessage(data.key,data.val());
-
 });
 
 onChildChanged(messagesRef,(data)=>{
-
 updateSeen(data.key,data.val());
-
 });
 
 }
 
-
-// Render Message
 
 function renderMessage(id,m){
 
@@ -379,17 +392,11 @@ div.className = "msg " + (isMe ? "me":"other");
 
 div.id = "msg-" + id;
 
-
-// Main layout
-
 const layout = document.createElement("div");
 
 layout.style.display = "flex";
 layout.style.gap = "8px";
 layout.style.alignItems = "flex-start";
-
-
-// Profile photo
 
 const img = document.createElement("img");
 
@@ -401,65 +408,36 @@ img.style.borderRadius = "50%";
 img.style.objectFit = "cover";
 
 img.onerror = function(){
-
 this.src = "https://i.imgur.com/4M34hi2.png";
-
 };
-
-
-// Content
 
 const content = document.createElement("div");
 
 content.className = "msg-content";
 
-
-// Username
-
 const username = document.createElement("div");
 
 username.className = "name";
-
 username.textContent = m.name || "Unknown";
-
-
-// Message
 
 const message = document.createElement("div");
 
 message.className = "message-text";
-
 message.textContent = m.message || "";
-
-
-// Bottom information
 
 const meta = document.createElement("div");
 
 meta.className = "meta";
 
-
-// Seen
-
 const seen = document.createElement("span");
 
 seen.className = "seen";
-
 seen.id = "seen-" + id;
-
-seen.textContent = "";
-
-
-// Time
 
 const time = document.createElement("span");
 
 time.className = "time";
-
 time.textContent = m.time || "";
-
-
-// Add elements
 
 meta.appendChild(seen);
 meta.appendChild(time);
@@ -475,13 +453,7 @@ div.appendChild(layout);
 
 document.getElementById("chat").appendChild(div);
 
-
-// Update seen status
-
 updateSeen(id,m);
-
-
-// Mark other user's message as seen
 
 if(!isMe && m.message){
 
@@ -489,15 +461,10 @@ set(
 ref(db,"messages/"+id+"/seenBy/"+myId),
 true
 ).catch(err=>{
-
 console.error("Seen update failed:",err);
-
 });
 
 }
-
-
-// Scroll
 
 const chat = document.getElementById("chat");
 
@@ -505,8 +472,6 @@ chat.scrollTop = chat.scrollHeight;
 
 }
 
-
-// Update Seen
 
 function updateSeen(id,m){
 
@@ -524,13 +489,9 @@ document.getElementById("seen-"+id);
 
 if(!seenElement) return;
 
-
-// Only show seen on own messages
-
 if(senderId !== myId){
 
 seenElement.textContent = "";
-
 return;
 
 }
@@ -538,17 +499,13 @@ return;
 const seenBy = m.seenBy || {};
 
 const someoneSeen = Object.keys(seenBy).some(
-
 userId => userId !== myId && seenBy[userId] === true
-
 );
 
 seenElement.textContent = someoneSeen ? "Seen" : "";
 
 }
 
-
-// Send Message
 
 window.sendMsg = function(){
 
@@ -562,15 +519,11 @@ if(!message) return;
 
 const now = new Date();
 
-const time =
-now.toLocaleTimeString("en-GB",{
-
+const time = now.toLocaleTimeString("en-GB",{
 hour:"2-digit",
 minute:"2-digit",
 hour12:false
-
 });
-
 
 push(ref(db,"messages"),{
 
@@ -591,20 +544,14 @@ document.getElementById("message").value="";
 };
 
 
-// Enter to send
-
 document.getElementById("message").addEventListener("keydown",function(e){
 
 if(e.key === "Enter"){
-
 window.sendMsg();
-
 }
 
 });
 
-
-// Admin
 
 window.openAdmin = function(){
 
@@ -623,20 +570,15 @@ alert("Wrong Password");
 };
 
 
-// Logout
-
 window.logout = function(){
 
 localStorage.removeItem("lezzfi_name");
-
 localStorage.removeItem("lezzfi_photo");
 
 location.reload();
 
 };
 
-
-// Clear Chats
 
 window.clearAllChats = function(){
 
