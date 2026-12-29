@@ -1,6 +1,6 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -8,338 +8,293 @@
 
 <style>
 *{
-  box-sizing:border-box;
+box-sizing:border-box;
 }
 
 body{
-  margin:0;
-  font-family:Arial,sans-serif;
-  color:white;
-  background:
-    radial-gradient(ellipse at 50% 35%,#1e3a70 0%,transparent 55%),
-    linear-gradient(145deg,#080f20,#101e3c,#0b1730);
-  min-height:100vh;
+margin:0;
+font-family:Arial,sans-serif;
+background:
+radial-gradient(ellipse at 50% 35%,#1e3a6a 0%,#101d39 48%,#080f20 100%);
+color:white;
 }
 
-/* JOIN PAGE */
-
 #join{
-  display:flex;
-  flex-direction:column;
-  width:100%;
-  max-width:340px;
-  margin:0 auto;
-  padding:100px 10px 30px;
-  gap:15px;
+min-height:100vh;
+display:flex;
+flex-direction:column;
+justify-content:center;
+max-width:580px;
+margin:auto;
+padding:30px;
+gap:14px;
 }
 
 #join h2{
-  text-align:center;
-  font-size:34px;
-  margin:20px 0 35px;
-  letter-spacing:-1px;
+font-size:40px;
+text-align:center;
+margin:0 0 55px;
 }
 
-.made{
-  text-align:center;
-  color:#aab7d0;
-  letter-spacing:3px;
-  font-size:15px;
-  margin:0 0 22px;
-}
-
-#username,
-#photoPicker{
-  width:100%;
-  height:58px;
-  border:1px solid rgba(255,255,255,.15);
-  border-radius:15px;
-  background:#f8fafc;
-  color:#263247;
-  font-size:16px;
-  padding:0 17px;
+.brand{
+text-align:center;
+opacity:.65;
+letter-spacing:5px;
+font-size:17px;
+margin-bottom:45px;
 }
 
 #username{
-  outline:none;
+width:100%;
+padding:19px 22px;
+border:0;
+border-radius:23px;
+font-size:17px;
+outline:none;
+background:#f8fafc;
+color:#111827;
 }
 
-#photoPicker{
-  display:flex;
-  align-items:center;
-  gap:12px;
-  cursor:pointer;
-  overflow:hidden;
+.photo-label{
+display:flex;
+align-items:center;
+justify-content:center;
+gap:10px;
+width:100%;
+padding:19px;
+border-radius:23px;
+background:linear-gradient(135deg,#1d4ed8,#2563eb);
+color:white;
+font-size:17px;
+font-weight:600;
+cursor:pointer;
+box-shadow:0 8px 22px rgba(37,99,235,.25);
+transition:.2s;
 }
 
-#photoPicker img{
-  width:38px;
-  height:38px;
-  border-radius:50%;
-  object-fit:cover;
-  display:none;
-}
-
-#photoPicker span{
-  overflow:hidden;
-  white-space:nowrap;
-  text-overflow:ellipsis;
+.photo-label:active{
+transform:scale(.97);
 }
 
 #photoFile{
-  display:none;
+display:none;
 }
 
-#joinBtn{
-  width:100%;
-  height:58px;
-  border:0;
-  border-radius:15px;
-  background:linear-gradient(135deg,#2563eb,#1d4ed8);
-  color:white;
-  font-size:18px;
-  font-weight:600;
-  box-shadow:0 5px 20px rgba(37,99,235,.3);
+#photoStatus{
+font-size:12px;
+text-align:center;
+opacity:.7;
 }
 
-#joinBtn:disabled{
-  opacity:.6;
+.join-btn{
+width:100%;
+padding:19px;
+border:0;
+border-radius:23px;
+background:linear-gradient(110deg,#2563eb,#1d4ed8);
+color:white;
+font-size:19px;
+box-shadow:0 8px 25px rgba(37,99,235,.25);
 }
 
-/* CHAT PAGE */
+.join-btn:active{
+transform:scale(.98);
+}
 
 #chatPage{
-  display:none;
-  flex-direction:column;
-  height:100vh;
-  height:100dvh;
-  overflow:hidden;
+display:none;
+height:100vh;
+height:100dvh;
+flex-direction:column;
 }
 
 header{
-  flex-shrink:0;
-  background:rgba(12,22,43,.9);
-  padding:15px 25px;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  border-bottom:1px solid rgba(255,255,255,.12);
-  backdrop-filter:blur(15px);
+background:rgba(15,23,42,.65);
+padding:22px 26px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+border-bottom:1px solid rgba(255,255,255,.10);
 }
 
 .top-btn{
-  width:48px;
-  height:48px;
-  display:flex;
-  justify-content:center;
-  align-items:center;
-  color:white;
-  font-size:25px;
-  cursor:pointer;
-  background:rgba(255,255,255,.08);
-  border:1px solid rgba(255,255,255,.22);
-  border-radius:15px;
-  box-shadow:inset 0 1px 1px rgba(255,255,255,.12);
-}
-
-.top-btn:active{
-  transform:scale(.93);
+width:68px;
+height:62px;
+display:flex;
+justify-content:center;
+align-items:center;
+color:white;
+font-size:26px;
+background:rgba(255,255,255,.08);
+border:1px solid rgba(255,255,255,.18);
+border-radius:22px;
+backdrop-filter:blur(12px);
+-webkit-backdrop-filter:blur(12px);
 }
 
 #chat{
-  flex:1;
-  min-height:0;
-  overflow-y:auto;
-  padding:15px;
-  scrollbar-width:thin;
+flex:1;
+min-height:0;
+overflow-y:auto;
+padding:12px 18px;
+scroll-behavior:smooth;
 }
 
-/* MESSAGE */
-
 .msg{
-  max-width:85%;
-  padding:13px;
-  margin:10px 0;
-  border-radius:20px;
-  word-wrap:break-word;
+max-width:82%;
+padding:10px 12px;
+margin:7px 0;
+border-radius:19px;
+word-wrap:break-word;
 }
 
 .me{
-  margin-left:auto;
-  background:linear-gradient(135deg,#2563eb,#2160d9);
-  border-bottom-right-radius:6px;
+margin-left:auto;
+background:linear-gradient(135deg,#2563eb,#1d4ed8);
 }
 
 .other{
-  background:#263b60;
-  border-bottom-left-radius:6px;
-}
-
-.msg-layout{
-  display:flex;
-  gap:10px;
-  align-items:flex-start;
-}
-
-.profile-img{
-  width:42px;
-  height:42px;
-  flex-shrink:0;
-  border-radius:50%;
-  object-fit:cover;
-  border:1px solid rgba(255,255,255,.2);
-}
-
-.msg-content{
-  min-width:0;
-  flex:1;
+background:#263e65;
 }
 
 .name{
-  font-size:13px;
-  font-weight:500;
-  color:#d4def3;
-  margin-bottom:7px;
+font-size:12px;
+font-weight:500;
+opacity:.75;
+margin-bottom:4px;
+}
+
+.msg-content{
+min-width:0;
+flex:1;
 }
 
 .message-text{
-  font-size:17px;
-  line-height:1.45;
-  overflow-wrap:anywhere;
+font-size:14px;
+line-height:1.35;
+overflow-wrap:anywhere;
 }
 
 .meta{
-  display:flex;
-  justify-content:flex-end;
-  align-items:center;
-  gap:7px;
-  margin-top:9px;
+display:flex;
+justify-content:flex-end;
+align-items:center;
+gap:6px;
+margin-top:4px;
 }
 
 .time{
-  font-size:11px;
-  opacity:.75;
+font-size:10px;
+opacity:.7;
 }
 
 .seen{
-  font-size:10px;
-  opacity:.7;
+font-size:9px;
+opacity:.65;
 }
-
-/* ADMIN */
 
 #adminPanel{
-  display:none;
-  flex-shrink:0;
-  padding:12px;
-  background:#1e293b;
-  text-align:center;
+display:none;
+padding:10px;
+background:#1e293b;
+text-align:center;
 }
-
-#adminPanel button{
-  padding:10px 15px;
-  border:0;
-  border-radius:10px;
-  background:#dc2626;
-  color:white;
-}
-
-/* MESSAGE INPUT */
 
 #bottom{
-  flex-shrink:0;
-  display:flex;
-  gap:10px;
-  padding:12px 16px 28px;
-  background:rgba(10,22,47,.9);
-  border-top:1px solid rgba(255,255,255,.06);
+display:flex;
+gap:10px;
+padding:16px 18px 22px;
+background:rgba(10,20,42,.45);
+border-top:1px solid rgba(255,255,255,.05);
 }
 
 #message{
-  flex:1;
-  min-width:0;
-  height:65px;
-  padding:12px 18px;
-  border:0;
-  border-radius:17px;
-  font-size:17px;
-  outline:none;
-  background:#f8fafc;
-  color:#111827;
+flex:1;
+min-width:0;
+padding:17px;
+border:none;
+border-radius:20px;
+font-size:16px;
+outline:none;
+background:#f8fafc;
+color:#111827;
 }
 
 #bottom button{
-  padding:0 22px;
-  height:65px;
-  border:0;
-  border-radius:17px;
-  background:#2563eb;
-  color:white;
-  font-size:16px;
-  font-weight:600;
+padding:14px 25px;
+border:none;
+border-radius:20px;
+cursor:pointer;
+font-size:16px;
+color:white;
+background:#2563eb;
 }
 
 button{
-  cursor:pointer;
+cursor:pointer;
 }
 
-@media(max-height:650px){
-  #join{
-    padding-top:35px;
-  }
-}
 </style>
 </head>
 
 <body>
 
-<!-- JOIN PAGE -->
-
 <div id="join">
 
 <h2>Lezz-fi Chat</h2>
 
-<p class="made">MADE BY MAHIN</p>
+<div class="brand">
+MADE BY MAHIN
+</div>
 
 <input
 id="username"
-type="text"
 placeholder="Enter your name"
-autocomplete="name"
+autocomplete="off"
 >
 
-<label id="photoPicker" for="photoFile">
-<img id="preview" alt="Profile preview">
-<span id="photoLabel">Choose Profile Photo (Optional)</span>
+<label for="photoFile" class="photo-label">
+<span>＋</span>
+<span id="photoButtonText">Choose Profile Photo</span>
 </label>
 
 <input
-id="photoFile"
 type="file"
+id="photoFile"
 accept="image/*"
 >
 
-<button id="joinBtn" onclick="joinChat()">
+<div id="photoStatus">
+Optional • Select a photo from your phone
+</div>
+
+<button class="join-btn" onclick="joinChat()">
 Join Chat
 </button>
 
 </div>
 
 
-<!-- CHAT PAGE -->
-
 <div id="chatPage">
 
 <header>
 
-<button class="top-btn" onclick="openAdmin()">ꑭ</button>
+<button class="top-btn" onclick="openAdmin()">
+ꑭ
+</button>
 
-<button class="top-btn" onclick="logout()">→</button>
+<button class="top-btn" onclick="logout()">
+→
+</button>
 
 </header>
 
 <div id="adminPanel">
-<button onclick="clearAllChats()">🗑️ Clear All Chats</button>
+
+<button onclick="clearAllChats()">
+🗑️ Clear All Chats
+</button>
+
 </div>
 
 <div id="chat"></div>
@@ -349,10 +304,11 @@ Join Chat
 <input
 id="message"
 placeholder="Type message..."
-autocomplete="off"
 >
 
-<button onclick="sendMsg()">Send</button>
+<button onclick="sendMsg()">
+Send
+</button>
 
 </div>
 
@@ -361,7 +317,7 @@ autocomplete="off"
 
 <script type="module">
 
-import {initializeApp}
+import { initializeApp }
 from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
 import {
@@ -378,105 +334,113 @@ onChildChanged
 from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 
-/* FIREBASE CONFIG */
-
 const firebaseConfig = {
 
-apiKey:"AIzaSyDN_rycfVW0HrqAlIIHfWVqumhAPQfetLs",
-
-authDomain:"lezz-fi.firebaseapp.com",
-
-databaseURL:"https://lezz-fi-default-rtdb.firebaseio.com",
-
-projectId:"lezz-fi",
-
-storageBucket:"lezz-fi.firebasestorage.app",
-
-messagingSenderId:"156046703842",
-
-appId:"1:156046703842:web:482610a2c1180dadffb2bb",
-
-measurementId:"G-F62GEFZ0JV"
+apiKey: "AIzaSyDN_rycfVW0HrqAlIIHfWVqumhAPQfetLs",
+authDomain: "lezz-fi.firebaseapp.com",
+databaseURL: "https://lezz-fi-default-rtdb.firebaseio.com",
+projectId: "lezz-fi",
+storageBucket: "lezz-fi.firebasestorage.app",
+messagingSenderId: "156046703842",
+appId: "1:156046703842:web:482610a2c1180dadffb2bb",
+measurementId: "G-F62GEFZ0JV"
 
 };
 
-const app=initializeApp(firebaseConfig);
-const db=getDatabase(app);
-const dbRef=ref(db);
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+const dbRef = ref(db);
 
 
-/* CLOUDINARY CONFIG */
+// CLOUDINARY SETTINGS
 
-const CLOUD_NAME="poelpwro";
-const UPLOAD_PRESET="lezzfi_profile";
-
-const DEFAULT_AVATAR=
-"https://i.imgur.com/4M34hi2.png";
+const CLOUD_NAME = "poelpwro";
+const UPLOAD_PRESET = "lezzfi_profile";
 
 
-/* USER ID */
+// Username ID
 
 function getUserId(name){
-return name.toLowerCase().replace(/\s+/g,"");
+
+return name.toLowerCase().replace(/\s+/g,'');
+
 }
 
 
-/* PHOTO PREVIEW */
+// Selected Photo
 
-const photoFile=document.getElementById("photoFile");
+let selectedPhoto = null;
 
-photoFile.addEventListener("change",function(){
+document.getElementById("photoFile")
+.addEventListener("change",function(){
 
-const file=this.files[0];
+const file = this.files[0];
 
-if(!file)return;
+if(!file) return;
 
 if(!file.type.startsWith("image/")){
+
 alert("Please select an image file.");
+
 this.value="";
 return;
+
 }
 
-if(file.size>8*1024*1024){
-alert("Image must be smaller than 8 MB.");
+if(file.size > 5 * 1024 * 1024){
+
+alert("Image must be smaller than 5 MB.");
+
 this.value="";
 return;
+
 }
 
-const preview=document.getElementById("preview");
+selectedPhoto = file;
 
-preview.src=URL.createObjectURL(file);
-preview.style.display="block";
+document.getElementById("photoButtonText").textContent =
+"✓ Photo Selected";
 
-document.getElementById("photoLabel").textContent=file.name;
+document.getElementById("photoStatus").textContent =
+file.name;
 
 });
 
 
-/* UPLOAD PHOTO TO CLOUDINARY */
+// Upload Photo
 
 async function uploadPhoto(file){
 
-const formData=new FormData();
+const formData = new FormData();
 
 formData.append("file",file);
+
 formData.append("upload_preset",UPLOAD_PRESET);
 
-const response=await fetch(
-`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`,
+const response = await fetch(
+"https://api.cloudinary.com/v1_1/" +
+CLOUD_NAME +
+"/image/upload",
 {
 method:"POST",
 body:formData
 }
 );
 
-const result=await response.json();
+const result = await response.json();
 
-if(!response.ok || !result.secure_url){
+if(!response.ok){
 
 throw new Error(
-result.error?.message || "Cloudinary upload failed."
+result.error?.message || "Photo upload failed"
 );
+
+}
+
+if(!result.secure_url){
+
+throw new Error("Photo URL not received.");
 
 }
 
@@ -485,57 +449,51 @@ return result.secure_url;
 }
 
 
-/* JOIN CHAT */
+// Join Chat
 
-window.joinChat=async function(){
+window.joinChat = async function(){
 
-const name=document
-.getElementById("username")
-.value.trim();
-
-const file=photoFile.files[0];
+const name =
+document.getElementById("username").value.trim();
 
 if(!name){
-alert("Enter your name first.");
+
+alert("Enter your name");
 return;
+
 }
 
-const btn=document.getElementById("joinBtn");
+const button = document.querySelector(".join-btn");
 
-btn.disabled=true;
-btn.textContent="Please wait...";
+button.disabled = true;
+button.textContent = "Please wait...";
 
 try{
 
-const username=getUserId(name);
+const username = getUserId(name);
 
-const userRef=ref(db,"users/"+username);
+const snap = await get(
+child(dbRef,"users/"+username)
+);
 
-const snap=await get(userRef);
+if(!snap.exists()){
 
-let photo="";
-
-if(file){
-
-// Upload selected gallery photo
-
-photo=await uploadPhoto(file);
-
-}else if(snap.exists()){
-
-// Keep previously saved profile photo
-
-photo=snap.val().photo || "";
+await set(ref(db,"users/"+username),{
+name:name
+});
 
 }
 
-await set(userRef,{
-name:name,
-photo:photo
-});
+let photoUrl = "";
+
+if(selectedPhoto){
+
+photoUrl = await uploadPhoto(selectedPhoto);
+
+}
 
 localStorage.setItem("lezzfi_name",name);
-localStorage.setItem("lezzfi_photo",photo);
+localStorage.setItem("lezzfi_photo",photoUrl);
 
 document.getElementById("join").style.display="none";
 
@@ -547,23 +505,24 @@ startChat();
 
 console.error(error);
 
-alert("Login failed: "+error.message);
+alert("Login failed: " + error.message);
 
 }finally{
 
-btn.disabled=false;
-btn.textContent="Join Chat";
+button.disabled = false;
+button.textContent = "Join Chat";
 
 }
 
 };
 
 
-/* SAVED LOGIN */
+// Saved Login
 
-let chatStarted=false;
+let chatStarted = false;
 
-const savedName=localStorage.getItem("lezzfi_name");
+const savedName =
+localStorage.getItem("lezzfi_name");
 
 if(savedName){
 
@@ -576,15 +535,15 @@ startChat();
 }
 
 
-/* START CHAT */
+// Start Chat
 
 function startChat(){
 
-if(chatStarted)return;
+if(chatStarted) return;
 
-chatStarted=true;
+chatStarted = true;
 
-const messagesRef=ref(db,"messages");
+const messagesRef = ref(db,"messages");
 
 onChildAdded(messagesRef,(data)=>{
 
@@ -601,80 +560,107 @@ updateSeen(data.key,data.val());
 }
 
 
-/* RENDER MESSAGE */
+// Render Message
 
 function renderMessage(id,m){
 
-if(!m)return;
+if(!m) return;
 
-const myName=localStorage.getItem("lezzfi_name");
+const myName =
+localStorage.getItem("lezzfi_name");
 
-const myId=getUserId(myName);
+const myId = getUserId(myName);
 
-const senderId=getUserId(m.name || "");
+const senderId = getUserId(m.name || "");
 
-const isMe=senderId===myId;
+const isMe = senderId === myId;
 
-const div=document.createElement("div");
+const div = document.createElement("div");
 
-div.className="msg "+(isMe?"me":"other");
+div.className = "msg " + (isMe ? "me":"other");
 
-div.id="msg-"+id;
-
-
-const layout=document.createElement("div");
-
-layout.className="msg-layout";
+div.id = "msg-" + id;
 
 
-const img=document.createElement("img");
+// Layout
 
-img.className="profile-img";
+const layout = document.createElement("div");
 
-img.src=m.photo || DEFAULT_AVATAR;
+layout.style.display = "flex";
+layout.style.gap = "8px";
+layout.style.alignItems = "flex-start";
 
-img.onerror=function(){
-this.src=DEFAULT_AVATAR;
+
+// Profile photo
+
+const img = document.createElement("img");
+
+img.src = m.photo || "https://i.imgur.com/4M34hi2.png";
+
+img.style.width = "34px";
+img.style.height = "34px";
+img.style.borderRadius = "50%";
+img.style.objectFit = "cover";
+img.style.flexShrink = "0";
+
+img.onerror = function(){
+
+this.src = "https://i.imgur.com/4M34hi2.png";
+
 };
 
 
-const content=document.createElement("div");
+// Content
 
-content.className="msg-content";
+const content = document.createElement("div");
 
-
-const username=document.createElement("div");
-
-username.className="name";
-
-username.textContent=m.name || "Unknown";
+content.className = "msg-content";
 
 
-const message=document.createElement("div");
+// Username
 
-message.className="message-text";
+const username = document.createElement("div");
 
-message.textContent=m.message || "";
+username.className = "name";
 
-
-const meta=document.createElement("div");
-
-meta.className="meta";
+username.textContent = m.name || "Unknown";
 
 
-const seen=document.createElement("span");
+// Message
 
-seen.className="seen";
+const message = document.createElement("div");
 
-seen.id="seen-"+id;
+message.className = "message-text";
+
+message.textContent = m.message || "";
 
 
-const time=document.createElement("span");
+// Bottom information
 
-time.className="time";
+const meta = document.createElement("div");
 
-time.textContent=m.time || "";
+meta.className = "meta";
 
+
+// Seen
+
+const seen = document.createElement("span");
+
+seen.className = "seen";
+
+seen.id = "seen-" + id;
+
+
+// Time
+
+const time = document.createElement("span");
+
+time.className = "time";
+
+time.textContent = m.time || "";
+
+
+// Add elements
 
 meta.appendChild(seen);
 meta.appendChild(time);
@@ -696,7 +682,7 @@ document.getElementById("chat").appendChild(div);
 updateSeen(id,m);
 
 
-// Mark other person's message as seen
+// Mark other user's message as seen
 
 if(!isMe && m.message){
 
@@ -704,73 +690,77 @@ set(
 ref(db,"messages/"+id+"/seenBy/"+myId),
 true
 ).catch(err=>{
+
 console.error("Seen update failed:",err);
+
 });
 
 }
 
 
-// Scroll down
+// Scroll
 
-const chat=document.getElementById("chat");
+const chat = document.getElementById("chat");
 
-chat.scrollTop=chat.scrollHeight;
+chat.scrollTop = chat.scrollHeight;
 
 }
 
 
-/* UPDATE SEEN */
+// Update Seen
 
 function updateSeen(id,m){
 
-const myName=localStorage.getItem("lezzfi_name");
+const myName =
+localStorage.getItem("lezzfi_name");
 
-if(!myName || !m)return;
+if(!myName || !m) return;
 
-const myId=getUserId(myName);
+const myId = getUserId(myName);
 
-const senderId=getUserId(m.name || "");
+const senderId = getUserId(m.name || "");
 
-const seenElement=document.getElementById("seen-"+id);
+const seenElement =
+document.getElementById("seen-"+id);
 
-if(!seenElement)return;
+if(!seenElement) return;
 
-if(senderId!==myId){
+if(senderId !== myId){
 
-seenElement.textContent="";
+seenElement.textContent = "";
 
 return;
 
 }
 
-const seenBy=m.seenBy || {};
+const seenBy = m.seenBy || {};
 
-const someoneSeen=Object.keys(seenBy).some(
+const someoneSeen = Object.keys(seenBy).some(
 
-userId=>userId!==myId && seenBy[userId]===true
+userId => userId !== myId && seenBy[userId] === true
 
 );
 
-seenElement.textContent=someoneSeen?"Seen":"";
+seenElement.textContent = someoneSeen ? "Seen" : "";
 
 }
 
 
-/* SEND MESSAGE */
+// Send Message
 
-window.sendMsg=function(){
+window.sendMsg = function(){
 
-const name=localStorage.getItem("lezzfi_name");
+const name =
+localStorage.getItem("lezzfi_name");
 
-const message=document
-.getElementById("message")
-.value.trim();
+const message =
+document.getElementById("message").value.trim();
 
-if(!message)return;
+if(!message) return;
 
-const now=new Date();
+const now = new Date();
 
-const time=now.toLocaleTimeString("en-GB",{
+const time = now.toLocaleTimeString("en-GB",{
 
 hour:"2-digit",
 minute:"2-digit",
@@ -790,9 +780,9 @@ time:time,
 
 seenBy:{}
 
-}).catch(error=>{
+}).catch(err=>{
 
-console.error(error);
+console.error("Message failed:",err);
 
 alert("Message could not be sent.");
 
@@ -803,14 +793,12 @@ document.getElementById("message").value="";
 };
 
 
-/* ENTER TO SEND */
+// Enter to send
 
 document.getElementById("message")
 .addEventListener("keydown",function(e){
 
-if(e.key==="Enter" && !e.shiftKey){
-
-e.preventDefault();
+if(e.key === "Enter"){
 
 window.sendMsg();
 
@@ -819,17 +807,17 @@ window.sendMsg();
 });
 
 
-/* ADMIN */
+// Admin
 
-window.openAdmin=function(){
+window.openAdmin = function(){
 
-const pass=prompt("Admin Password");
+const pass = prompt("Admin Password");
 
-if(pass==="AP162905"){
+if(pass === "AP162905"){
 
 document.getElementById("adminPanel").style.display="block";
 
-}else if(pass!==null){
+}else{
 
 alert("Wrong Password");
 
@@ -838,9 +826,9 @@ alert("Wrong Password");
 };
 
 
-/* LOGOUT */
+// Logout
 
-window.logout=function(){
+window.logout = function(){
 
 localStorage.removeItem("lezzfi_name");
 
@@ -851,23 +839,21 @@ location.reload();
 };
 
 
-/* CLEAR CHATS */
+// Clear Chats
 
-window.clearAllChats=function(){
+window.clearAllChats = function(){
 
 if(confirm("Delete ALL chats?")){
 
-remove(ref(db,"messages"))
-.then(()=>{
+remove(ref(db,"messages")).then(()=>{
 
 alert("All Chats Deleted");
 
 location.reload();
 
-})
-.catch(error=>{
+}).catch(err=>{
 
-alert("Delete failed: "+error.message);
+alert("Delete failed: "+err.message);
 
 });
 
