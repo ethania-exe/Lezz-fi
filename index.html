@@ -58,8 +58,6 @@ padding:0 17px;
 outline:none;
 }
 
-/* PHOTO SELECT */
-
 .photo-row{
 width:100%;
 display:flex;
@@ -244,6 +242,11 @@ user-select:text;
 -webkit-user-select:text;
 }
 
+.edited-label{
+font-size:10px;
+opacity:.65;
+}
+
 .meta{
 display:flex;
 justify-content:flex-end;
@@ -335,11 +338,19 @@ font-size:18px;
 
 /* MESSAGE MENU */
 
+#menuBackdrop{
+display:none;
+position:fixed;
+inset:0;
+z-index:9998;
+background:transparent;
+}
+
 #messageMenu{
 display:none;
 position:fixed;
 z-index:9999;
-min-width:175px;
+min-width:180px;
 padding:6px;
 border:1px solid rgba(255,255,255,.15);
 border-radius:13px;
@@ -364,14 +375,6 @@ background:rgba(255,255,255,.12);
 }
 
 .menu-option.delete-option{color:#fca5a5}
-
-#menuBackdrop{
-display:none;
-position:fixed;
-inset:0;
-z-index:9998;
-background:transparent;
-}
 
 /* ADMIN */
 
@@ -481,7 +484,6 @@ outline:2px solid #93c5fd;
 
 <div id="chat"></div>
 
-<!-- REPLY PREVIEW -->
 <div id="replyPreview">
 <div id="replyPreviewInfo">
 <div id="replyPreviewName"></div>
@@ -497,14 +499,8 @@ outline:2px solid #93c5fd;
 
 </div>
 
-<!-- MESSAGE MENU -->
 <div id="menuBackdrop"></div>
-<div id="messageMenu">
-<button class="menu-option" id="copyOption">📋 Copy</button>
-<button class="menu-option" id="editOption">✏️ Edit</button>
-<button class="menu-option" id="replyOption">↩ Reply</button>
-<button class="menu-option delete-option" id="deleteOption">🗑 Delete</button>
-</div>
+<div id="messageMenu"></div>
 
 
 <script type="module">
@@ -548,7 +544,6 @@ const db=getDatabase(app);
 
 const CLOUD_NAME="poelpwro";
 const UPLOAD_PRESET="lezzfi_profile";
-
 const DEFAULT_AVATAR="https://i.imgur.com/4M34hi2.png";
 
 
@@ -559,15 +554,12 @@ return (name || "").toLowerCase().replace(/\s+/g,"");
 }
 
 
-/* MESSAGE STATE */
+/* STATE */
 
 let chatStarted=false;
 let replyTarget=null;
 let selectedMessageId=null;
 let messageCache={};
-
-
-/* ELEMENTS */
 
 const chatBox=document.getElementById("chat");
 const messageInput=document.getElementById("message");
@@ -706,37 +698,30 @@ chatStarted=true;
 const messagesRef=ref(db,"messages");
 
 onChildAdded(messagesRef,(data)=>{
-
 messageCache[data.key]=data.val();
 renderMessage(data.key,data.val(),true);
-
 });
 
 onChildChanged(messagesRef,(data)=>{
-
 messageCache[data.key]=data.val();
 renderMessage(data.key,data.val(),false);
-
 });
 
 onChildRemoved(messagesRef,(data)=>{
-
 delete messageCache[data.key];
 
 const old=document.getElementById("msg-"+data.key);
 if(old)old.remove();
-
 });
 
 }
 
 
-/* HIDE FOR ME CHECK */
+/* HIDDEN MESSAGE CHECK */
 
 function isHiddenForMe(m){
 
-const myName=localStorage.getItem("lezzfi_name");
-const myId=getUserId(myName);
+const myId=getUserId(localStorage.getItem("lezzfi_name"));
 
 return !!(m.deletedFor && m.deletedFor[myId]===true);
 
@@ -756,10 +741,8 @@ if(existing)existing.remove();
 return;
 }
 
-const myName=localStorage.getItem("lezzfi_name");
-const myId=getUserId(myName);
-const senderId=getUserId(m.name || "");
-const isMe=senderId===myId;
+const myId=getUserId(localStorage.getItem("lezzfi_name"));
+const isMe=getUserId(m.name)===myId;
 
 const div=document.createElement("div");
 div.className="msg "+(isMe?"me":"other");
@@ -772,10 +755,7 @@ layout.className="msg-layout";
 const img=document.createElement("img");
 img.className="profile-img";
 img.src=m.photo || DEFAULT_AVATAR;
-
-img.onerror=function(){
-this.src=DEFAULT_AVATAR;
-};
+img.onerror=function(){this.src=DEFAULT_AVATAR;};
 
 const content=document.createElement("div");
 content.className="msg-content";
@@ -819,20 +799,18 @@ content.appendChild(quote);
 
 const message=document.createElement("div");
 message.className="message-text";
-message.textContent=m.message || "";
 
-content.appendChild(message);
-
-
-/* EDITED LABEL */
+const messageText=document.createTextNode(m.message || "");
+message.appendChild(messageText);
 
 if(m.edited){
 const edited=document.createElement("span");
+edited.className="edited-label";
 edited.textContent=" (edited)";
-edited.style.fontSize="10px";
-edited.style.opacity=".65";
 message.appendChild(edited);
 }
+
+content.appendChild(message);
 
 
 /* META */
@@ -846,7 +824,7 @@ seen.id="seen-"+id;
 
 const time=document.createElement("span");
 time.className="time";
-time.textContent=m.time || "";
+time.textContent=formatStoredTime(m.time || "");
 
 meta.appendChild(seen);
 meta.appendChild(time);
@@ -857,9 +835,6 @@ layout.appendChild(img);
 layout.appendChild(content);
 div.appendChild(layout);
 
-
-/* UPDATE EXISTING OR ADD NEW */
-
 if(existing){
 existing.replaceWith(div);
 }else{
@@ -867,10 +842,6 @@ chatBox.appendChild(div);
 }
 
 updateSeen(id,m);
-
-
-/* GESTURES */
-
 setupMessageGestures(div,id);
 
 
@@ -882,9 +853,6 @@ set(ref(db,"messages/"+id+"/seenBy/"+myId),true)
 .catch(err=>console.error("Seen update failed:",err));
 
 }
-
-
-/* SCROLL ONLY FOR NEW MESSAGE */
 
 if(isNew){
 chatBox.scrollTop=chatBox.scrollHeight;
@@ -922,7 +890,7 @@ seenElement.textContent=someoneSeen?"Seen":"";
 }
 
 
-/* TIME FORMAT */
+/* NEW MESSAGE TIME: DATE + 24 HOUR */
 
 function getMessageTime(){
 
@@ -944,19 +912,65 @@ return date+" • "+time;
 }
 
 
+/* FORMAT OLD STORED TIMES */
+
+function formatStoredTime(value){
+
+if(!value)return "";
+
+const dateAndTime=value.match(
+/^(.*?•\s*)(\d{1,2}):(\d{2})\s*(AM|PM)$/i
+);
+
+if(dateAndTime){
+
+let hour=parseInt(dateAndTime[2],10);
+const minute=dateAndTime[3];
+const period=dateAndTime[4].toUpperCase();
+
+if(period==="PM" && hour!==12)hour+=12;
+if(period==="AM" && hour===12)hour=0;
+
+return dateAndTime[1]+
+String(hour).padStart(2,"0")+":"+minute;
+
+}
+
+const oldTime=value.match(
+/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i
+);
+
+if(oldTime){
+
+let hour=parseInt(oldTime[1],10);
+const minute=oldTime[2];
+const period=oldTime[3].toUpperCase();
+
+if(period==="PM" && hour!==12)hour+=12;
+if(period==="AM" && hour===12)hour=0;
+
+return String(hour).padStart(2,"0")+":"+minute;
+
+}
+
+return value;
+
+}
+
+
 /* SEND MESSAGE */
 
 window.sendMsg=function(){
 
 const name=localStorage.getItem("lezzfi_name");
-const message=messageInput.value.trim();
+const text=messageInput.value.trim();
 
-if(!message)return;
+if(!text)return;
 
 const newMessage={
 name:name,
 photo:localStorage.getItem("lezzfi_photo") || "",
-message:message,
+message:text,
 time:getMessageTime(),
 seenBy:{}
 };
@@ -1013,11 +1027,9 @@ document.getElementById("replyPreviewText").textContent=
 replyTarget.message;
 
 document.getElementById("replyPreview").style.display="flex";
-
 messageInput.focus();
 
 }
-
 
 window.cancelReply=function(){
 
@@ -1046,19 +1058,18 @@ target.classList.remove("msg-highlight");
 }
 
 
-/* MESSAGE GESTURES: LONG PRESS + SWIPE */
+/* SWIPE + LONG PRESS */
 
 function setupMessageGestures(element,id){
 
 let startX=0;
 let startY=0;
-let lastX=0;
 let longPressTimer=null;
 let longPressed=false;
-let moved=false;
 let pointerActive=false;
+let moved=false;
 
-function clearLongPress(){
+function clearTimer(){
 if(longPressTimer){
 clearTimeout(longPressTimer);
 longPressTimer=null;
@@ -1076,9 +1087,8 @@ moved=false;
 
 startX=e.clientX;
 startY=e.clientY;
-lastX=e.clientX;
 
-clearLongPress();
+clearTimer();
 
 longPressTimer=setTimeout(()=>{
 
@@ -1101,18 +1111,12 @@ const dy=e.clientY-startY;
 
 if(Math.abs(dx)>10 || Math.abs(dy)>10){
 moved=true;
+clearTimer();
 }
 
 if(Math.abs(dx)>Math.abs(dy) && dx>0 && !longPressed){
-
-clearLongPress();
-
-const shift=Math.min(dx,65);
-element.style.transform=`translateX(${shift}px)`;
-
+element.style.transform=`translateX(${Math.min(dx,65)}px)`;
 }
-
-lastX=e.clientX;
 
 });
 
@@ -1122,7 +1126,7 @@ element.addEventListener("pointerup",function(e){
 if(!pointerActive)return;
 
 pointerActive=false;
-clearLongPress();
+clearTimer();
 
 const dx=e.clientX-startX;
 const dy=e.clientY-startY;
@@ -1144,7 +1148,7 @@ setReply(id);
 element.addEventListener("pointercancel",function(){
 
 pointerActive=false;
-clearLongPress();
+clearTimer();
 element.style.transform="";
 
 });
@@ -1160,7 +1164,7 @@ showMessageMenu(id,e.clientX,e.clientY);
 }
 
 
-/* SHOW MESSAGE MENU */
+/* SHOW MENU */
 
 function showMessageMenu(id,x,y){
 
@@ -1168,21 +1172,13 @@ if(!messageCache[id])return;
 
 selectedMessageId=id;
 
-const myName=localStorage.getItem("lezzfi_name");
-const myId=getUserId(myName);
-const senderId=getUserId(messageCache[id].name || "");
-const isMe=senderId===myId;
+renderMainMenu();
 
-document.getElementById("editOption").style.display=
-isMe?"block":"none";
-
-document.getElementById("deleteOption").textContent="🗑 Delete";
-
-messageMenu.style.display="block";
 menuBackdrop.style.display="block";
+messageMenu.style.display="block";
 
 const menuWidth=190;
-const menuHeight=isMe?190:145;
+const menuHeight=190;
 
 let left=x;
 let top=y;
@@ -1195,11 +1191,70 @@ if(top+menuHeight>window.innerHeight-8){
 top=window.innerHeight-menuHeight-8;
 }
 
-left=Math.max(8,left);
-top=Math.max(8,top);
+messageMenu.style.left=Math.max(8,left)+"px";
+messageMenu.style.top=Math.max(8,top)+"px";
 
-messageMenu.style.left=left+"px";
-messageMenu.style.top=top+"px";
+}
+
+
+/* MAIN MENU */
+
+function renderMainMenu(){
+
+const m=messageCache[selectedMessageId];
+if(!m)return;
+
+const myId=getUserId(localStorage.getItem("lezzfi_name"));
+const isMe=getUserId(m.name)===myId;
+
+messageMenu.innerHTML="";
+
+const options=[
+{action:"copy",text:"📋 Copy",show:true},
+{action:"edit",text:"✏️ Edit",show:isMe},
+{action:"reply",text:"↩ Reply",show:true},
+{action:"delete",text:"🗑 Delete",show:true}
+];
+
+options.forEach(option=>{
+
+if(!option.show)return;
+
+const button=document.createElement("button");
+button.className="menu-option";
+if(option.action==="delete")button.classList.add("delete-option");
+
+button.textContent=option.text;
+button.dataset.action=option.action;
+
+messageMenu.appendChild(button);
+
+});
+
+}
+
+
+/* DELETE SUBMENU */
+
+function renderDeleteMenu(){
+
+messageMenu.innerHTML="";
+
+const options=[
+{action:"delete-me",text:"Delete for Me"},
+{action:"delete-everyone",text:"Delete for Everyone"}
+];
+
+options.forEach(option=>{
+
+const button=document.createElement("button");
+button.className="menu-option delete-option";
+button.textContent=option.text;
+button.dataset.action=option.action;
+
+messageMenu.appendChild(button);
+
+});
 
 }
 
@@ -1217,19 +1272,32 @@ selectedMessageId=null;
 menuBackdrop.addEventListener("click",hideMessageMenu);
 
 
+/* MENU CLICK HANDLER */
+
+messageMenu.addEventListener("click",async function(e){
+
+const button=e.target.closest("button[data-action]");
+if(!button)return;
+
+const action=button.dataset.action;
+const id=selectedMessageId;
+const m=messageCache[id];
+
+if(!id || !m)return;
+
+
 /* COPY */
 
-document.getElementById("copyOption").addEventListener("click",async function(){
-
-const m=messageCache[selectedMessageId];
-if(!m)return;
+if(action==="copy"){
 
 const text=m.message || "";
 
 try{
 
 if(navigator.clipboard && window.isSecureContext){
+
 await navigator.clipboard.writeText(text);
+
 }else{
 
 const temp=document.createElement("textarea");
@@ -1239,10 +1307,10 @@ temp.style.opacity="0";
 document.body.appendChild(temp);
 temp.select();
 
-const success=document.execCommand("copy");
+const copied=document.execCommand("copy");
 temp.remove();
 
-if(!success)throw new Error("Copy failed");
+if(!copied)throw new Error("Copy failed");
 
 }
 
@@ -1255,17 +1323,14 @@ alert("Copy failed. Please try again.");
 
 }
 
-});
+return;
+
+}
 
 
 /* EDIT */
 
-document.getElementById("editOption").addEventListener("click",async function(){
-
-const id=selectedMessageId;
-const m=messageCache[id];
-
-if(!m)return;
+if(action==="edit"){
 
 const myId=getUserId(localStorage.getItem("lezzfi_name"));
 
@@ -1302,67 +1367,37 @@ alert("Edit failed: "+error.message);
 
 }
 
-});
+return;
+
+}
 
 
-/* REPLY OPTION */
+/* REPLY */
 
-document.getElementById("replyOption").addEventListener("click",function(){
-
-const id=selectedMessageId;
-
-if(!id)return;
+if(action==="reply"){
 
 hideMessageMenu();
 setReply(id);
+return;
 
-});
-
-
-/* DELETE MENU */
-
-document.getElementById("deleteOption").addEventListener("click",function(){
-
-if(!selectedMessageId)return;
-
-const id=selectedMessageId;
-
-hideMessageMenu();
-
-showDeleteMenu(id);
-
-});
+}
 
 
-/* DELETE SUBMENU */
+/* OPEN DELETE OPTIONS */
 
-function showDeleteMenu(id){
+if(action==="delete"){
 
-selectedMessageId=id;
+renderDeleteMenu();
+return;
 
-const m=messageCache[id];
-if(!m)return;
+}
+
+
+/* DELETE FOR ME */
+
+if(action==="delete-me"){
 
 const myId=getUserId(localStorage.getItem("lezzfi_name"));
-const isMe=getUserId(m.name || "")===myId;
-
-messageMenu.innerHTML="";
-
-const forMe=document.createElement("button");
-forMe.className="menu-option delete-option";
-forMe.textContent="Delete for Me";
-
-const forEveryone=document.createElement("button");
-forEveryone.className="menu-option delete-option";
-forEveryone.textContent="Delete for Everyone";
-
-messageMenu.appendChild(forMe);
-messageMenu.appendChild(forEveryone);
-
-messageMenu.style.display="block";
-menuBackdrop.style.display="block";
-
-forMe.addEventListener("click",async function(){
 
 try{
 
@@ -1380,12 +1415,18 @@ alert("Delete failed: "+error.message);
 
 }
 
-});
+return;
+
+}
 
 
-forEveryone.addEventListener("click",async function(){
+/* DELETE FOR EVERYONE */
 
-if(!isMe){
+if(action==="delete-everyone"){
+
+const myId=getUserId(localStorage.getItem("lezzfi_name"));
+
+if(getUserId(m.name)!==myId){
 hideMessageMenu();
 alert("You can only delete your own message for everyone.");
 return;
@@ -1409,129 +1450,31 @@ alert("Delete failed: "+error.message);
 
 }
 
-});
-
 }
-
-
-/* RESTORE MAIN MENU AFTER SUBMENU CLOSE */
-
-menuBackdrop.addEventListener("click",function(){
-
-messageMenu.innerHTML=`
-<button class="menu-option" id="copyOption">📋 Copy</button>
-<button class="menu-option" id="editOption">✏️ Edit</button>
-<button class="menu-option" id="replyOption">↩ Reply</button>
-<button class="menu-option delete-option" id="deleteOption">🗑 Delete</button>
-`;
-
-attachMenuActions();
 
 });
 
 
-/* MENU ACTIONS REATTACH */
+/* CLOSE MENU ON ESCAPE */
 
-function attachMenuActions(){
+document.addEventListener("keydown",function(e){
 
-document.getElementById("copyOption").addEventListener("click",async function(){
-
-const m=messageCache[selectedMessageId];
-if(!m)return;
-
-try{
-
-if(navigator.clipboard && window.isSecureContext){
-await navigator.clipboard.writeText(m.message || "");
-}else{
-const temp=document.createElement("textarea");
-temp.value=m.message || "";
-document.body.appendChild(temp);
-temp.select();
-document.execCommand("copy");
-temp.remove();
-}
-
+if(e.key==="Escape"){
 hideMessageMenu();
-
-}catch(error){
-alert("Copy failed.");
 }
 
 });
 
 
-document.getElementById("editOption").addEventListener("click",function(){
+/* CLOSE MENU ON CHAT SCROLL */
 
-const id=selectedMessageId;
-const m=messageCache[id];
-if(!m)return;
+chatBox.addEventListener("scroll",function(){
 
-const myId=getUserId(localStorage.getItem("lezzfi_name"));
-
-if(getUserId(m.name)!==myId){
+if(messageMenu.style.display==="block"){
 hideMessageMenu();
-alert("You can only edit your own messages.");
-return;
 }
-
-hideMessageMenu();
-
-const newText=prompt("Edit your message:",m.message || "");
-if(newText===null)return;
-
-const editedText=newText.trim();
-
-if(!editedText){
-alert("Message cannot be empty.");
-return;
-}
-
-update(ref(db,"messages/"+id),{
-message:editedText,
-edited:true
-}).catch(error=>alert("Edit failed: "+error.message));
 
 });
-
-
-document.getElementById("replyOption").addEventListener("click",function(){
-
-const id=selectedMessageId;
-if(!id)return;
-
-hideMessageMenu();
-setReply(id);
-
-});
-
-
-document.getElementById("deleteOption").addEventListener("click",function(){
-
-const id=selectedMessageId;
-if(!id)return;
-
-hideMessageMenu();
-showDeleteMenu(id);
-
-});
-
-}
-
-
-/* MENU RESTORE WHEN HIDDEN */
-
-const originalHideMessageMenu=hideMessageMenu;
-
-function restoreMainMenu(){
-messageMenu.innerHTML=`
-<button class="menu-option" id="copyOption">📋 Copy</button>
-<button class="menu-option" id="editOption">✏️ Edit</button>
-<button class="menu-option" id="replyOption">↩ Reply</button>
-<button class="menu-option delete-option" id="deleteOption">🗑 Delete</button>
-`;
-attachMenuActions();
-}
 
 
 /* ADMIN */
@@ -1579,23 +1522,6 @@ alert("Delete failed: "+error.message);
 }
 
 };
-
-
-/* ESCAPE KEY + SCROLL MENU CLOSE */
-
-document.addEventListener("keydown",function(e){
-
-if(e.key==="Escape"){
-hideMessageMenu();
-}
-
-});
-
-chatBox.addEventListener("scroll",function(){
-if(messageMenu.style.display==="block"){
-hideMessageMenu();
-}
-});
 
 </script>
 
