@@ -135,190 +135,6 @@ box-shadow:0 5px 20px rgba(37,99,235,.3);
 
 #joinBtn:disabled{opacity:.6}
 
-#haveCode{
-text-align:center;
-font-size:13px;
-color:#aab7d0;
-margin-top:-5px;
-cursor:pointer;
-}
-
-#haveCode span{
-color:#60a5fa;
-font-weight:600;
-}
-
-/* ACCOUNT CODE MODALS */
-
-.code-modal{
-display:none;
-position:fixed;
-inset:0;
-z-index:10000;
-background:rgba(0,0,0,.7);
-align-items:center;
-justify-content:center;
-padding:20px;
-}
-
-.code-box{
-width:100%;
-max-width:330px;
-padding:25px 20px;
-border:1px solid rgba(255,255,255,.15);
-border-radius:20px;
-background:linear-gradient(145deg,#172b4b,#0d1930);
-box-shadow:0 15px 45px rgba(0,0,0,.5);
-text-align:center;
-}
-
-.code-box h3{
-font-size:22px;
-letter-spacing:1px;
-margin:0 0 12px;
-}
-
-.code-box p{
-font-size:13px;
-line-height:1.5;
-color:#aab7d0;
-margin:0 0 18px;
-}
-
-#generatedCode{
-font-size:30px;
-font-weight:bold;
-letter-spacing:7px;
-color:#93c5fd;
-padding:16px 8px;
-margin:12px 0 18px;
-background:rgba(37,99,235,.13);
-border:1px dashed #60a5fa;
-border-radius:12px;
-}
-
-.code-action{
-width:100%;
-height:46px;
-border:0;
-border-radius:11px;
-background:linear-gradient(135deg,#2563eb,#1d4ed8);
-color:white;
-font-size:15px;
-font-weight:600;
-margin-top:9px;
-}
-
-.code-secondary{
-background:rgba(255,255,255,.1);
-border:1px solid rgba(255,255,255,.15);
-}
-
-#codeInput{
-width:100%;
-height:55px;
-border:1px solid rgba(255,255,255,.2);
-border-radius:12px;
-background:#f8fafc;
-color:#172033;
-text-align:center;
-font-size:23px;
-font-weight:bold;
-letter-spacing:7px;
-outline:none;
-text-transform:uppercase;
-margin:5px 0 10px;
-}
-
-#codeLoginMessage{
-font-size:12px;
-color:#fca5a5;
-min-height:16px;
-margin-top:8px;
-}
-
-/* CUSTOM EDIT MODAL */
-
-#editModal{
-display:none;
-position:fixed;
-inset:0;
-z-index:11000;
-background:rgba(0,0,0,.72);
-align-items:center;
-justify-content:center;
-padding:20px;
-}
-
-.edit-box{
-width:100%;
-max-width:380px;
-padding:23px 20px 18px;
-border:1px solid rgba(255,255,255,.15);
-border-radius:19px;
-background:linear-gradient(145deg,#1b3154,#0d1930);
-box-shadow:0 15px 45px rgba(0,0,0,.55);
-}
-
-.edit-title{
-font-size:19px;
-font-weight:600;
-margin:0 0 17px;
-color:#eaf2ff;
-}
-
-#editMessageInput{
-width:100%;
-min-height:115px;
-max-height:220px;
-resize:vertical;
-padding:13px;
-border:1px solid rgba(147,197,253,.3);
-border-radius:12px;
-outline:none;
-background:#0c1930;
-color:white;
-font-family:Arial,sans-serif;
-font-size:15px;
-line-height:1.5;
-}
-
-#editMessageInput:focus{
-border-color:#60a5fa;
-box-shadow:0 0 0 2px rgba(96,165,250,.12);
-}
-
-.edit-buttons{
-display:flex;
-justify-content:flex-end;
-gap:10px;
-margin-top:17px;
-}
-
-.edit-buttons button{
-height:42px;
-padding:0 17px;
-border-radius:10px;
-font-size:14px;
-font-weight:600;
-}
-
-#cancelEditBtn{
-background:rgba(255,255,255,.08);
-color:#dbeafe;
-border:1px solid rgba(255,255,255,.15);
-}
-
-#saveEditBtn{
-background:linear-gradient(135deg,#2563eb,#1d4ed8);
-color:white;
-border:0;
-}
-
-#saveEditBtn:disabled{
-opacity:.6;
-}
-
 /* CHAT PAGE */
 
 #chatPage{
@@ -578,6 +394,100 @@ background:#dc2626;
 color:white;
 }
 
+/* CUSTOM ADMIN PASSWORD POPUP */
+
+#adminModal{
+display:none;
+position:fixed;
+inset:0;
+z-index:10000;
+background:rgba(0,0,0,.72);
+backdrop-filter:blur(7px);
+align-items:center;
+justify-content:center;
+padding:20px;
+}
+
+.admin-modal-box{
+width:100%;
+max-width:340px;
+padding:25px 22px;
+border-radius:22px;
+background:linear-gradient(145deg,#172b4d,#0d1930);
+border:1px solid rgba(147,197,253,.25);
+box-shadow:0 18px 55px rgba(0,0,0,.55);
+animation:adminPopup .2s ease;
+}
+
+@keyframes adminPopup{
+from{transform:scale(.92);opacity:0}
+to{transform:scale(1);opacity:1}
+}
+
+.admin-modal-title{
+font-size:21px;
+font-weight:700;
+margin-bottom:8px;
+}
+
+.admin-modal-subtitle{
+font-size:13px;
+color:#aab7d0;
+margin-bottom:22px;
+}
+
+#adminPasswordInput{
+width:100%;
+height:52px;
+padding:0 15px;
+border-radius:12px;
+border:1px solid rgba(147,197,253,.3);
+outline:none;
+background:#0a1428;
+color:white;
+font-size:16px;
+letter-spacing:2px;
+}
+
+#adminPasswordInput:focus{
+border-color:#60a5fa;
+box-shadow:0 0 0 2px rgba(96,165,250,.15);
+}
+
+#adminError{
+display:none;
+font-size:12px;
+color:#fca5a5;
+margin-top:10px;
+}
+
+.admin-modal-actions{
+display:flex;
+justify-content:flex-end;
+gap:10px;
+margin-top:22px;
+}
+
+.admin-modal-actions button{
+height:42px;
+padding:0 19px;
+border-radius:11px;
+font-size:14px;
+font-weight:600;
+}
+
+#adminCancelBtn{
+background:rgba(255,255,255,.08);
+color:#dbeafe;
+border:1px solid rgba(255,255,255,.15);
+}
+
+#adminLoginBtn{
+background:linear-gradient(135deg,#2563eb,#1d4ed8);
+color:white;
+border:0;
+}
+
 /* MESSAGE INPUT */
 
 #bottom{
@@ -650,8 +560,6 @@ outline:2px solid #93c5fd;
 <input id="photoFile" type="file" accept="image/*">
 
 <button id="joinBtn" onclick="joinChat()">Join Chat</button>
-
-<p id="haveCode" onclick="openCodeLogin()">Have a Code?</p>
 </div>
 
 
@@ -688,63 +596,26 @@ outline:2px solid #93c5fd;
 <div id="menuBackdrop"></div>
 <div id="messageMenu"></div>
 
+<!-- CUSTOM ADMIN PASSWORD MODAL -->
 
-<!-- GET A CODE MODAL -->
+<div id="adminModal">
+<div class="admin-modal-box">
 
-<div class="code-modal" id="getCodeModal">
-<div class="code-box">
-
-<h3>GET A CODE</h3>
-
-<p>Save this code safely. You can use it to access your account from another phone.</p>
-
-<div id="generatedCode">----</div>
-
-<button class="code-action" onclick="copyAccountCode()">Copy Code</button>
-<button class="code-action code-secondary" onclick="closeCodeModal()">Continue to Chat</button>
-
-</div>
-</div>
-
-
-<!-- HAVE A CODE LOGIN MODAL -->
-
-<div class="code-modal" id="codeLoginModal">
-<div class="code-box">
-
-<h3>LOGIN WITH CODE</h3>
-
-<p>Enter your 4-character account code to recover your account.</p>
+<div class="admin-modal-title">Admin Login</div>
+<div class="admin-modal-subtitle">Enter your admin password to continue.</div>
 
 <input
-id="codeInput"
-type="text"
-maxlength="4"
-placeholder="S3KA"
-autocomplete="off"
+id="adminPasswordInput"
+type="password"
+placeholder="Enter password"
+autocomplete="current-password"
 >
 
-<button class="code-action" id="codeLoginBtn" onclick="loginWithCode()">Login</button>
-<button class="code-action code-secondary" onclick="closeCodeLogin()">Cancel</button>
+<div id="adminError">Incorrect password. Please try again.</div>
 
-<div id="codeLoginMessage"></div>
-
-</div>
-</div>
-
-
-<!-- CUSTOM EDIT MESSAGE MODAL -->
-
-<div id="editModal">
-<div class="edit-box">
-
-<h3 class="edit-title">Edit Message</h3>
-
-<textarea id="editMessageInput" placeholder="Edit your message..."></textarea>
-
-<div class="edit-buttons">
-<button id="cancelEditBtn" onclick="closeEditModal()">Cancel</button>
-<button id="saveEditBtn" onclick="saveEditedMessage()">Save Changes</button>
+<div class="admin-modal-actions">
+<button id="adminCancelBtn" onclick="closeAdminModal()">Cancel</button>
+<button id="adminLoginBtn" onclick="verifyAdminPassword()">Login</button>
 </div>
 
 </div>
@@ -764,7 +635,6 @@ set,
 get,
 remove,
 update,
-runTransaction,
 onChildAdded,
 onChildChanged,
 onChildRemoved
@@ -809,8 +679,6 @@ let chatStarted=false;
 let replyTarget=null;
 let selectedMessageId=null;
 let messageCache={};
-let currentAccountCode="";
-let editingMessageId=null;
 
 const chatBox=document.getElementById("chat");
 const messageInput=document.getElementById("message");
@@ -874,241 +742,7 @@ throw new Error(result.error?.message || "Cloudinary upload failed.");
 }
 
 return result.secure_url;
-
 }
-
-
-/* GENERATE UNIQUE 4 CHARACTER CODE */
-
-function randomAccountCode(){
-
-const chars="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-let code="";
-
-for(let i=0;i<4;i++){
-code+=chars.charAt(Math.floor(Math.random()*chars.length));
-}
-
-return code;
-
-}
-
-
-/* RESERVE UNIQUE CODE IN FIREBASE */
-
-async function reserveNewCode(username){
-
-for(let attempt=0;attempt<30;attempt++){
-
-const code=randomAccountCode();
-const codeRef=ref(db,"accountCodes/"+code);
-
-const result=await runTransaction(
-codeRef,
-current=>{
-if(current===null)return username;
-return;
-},
-{applyLocally:false}
-);
-
-if(result.committed){
-return code;
-}
-
-}
-
-throw new Error("Could not generate a unique code. Please try again.");
-
-}
-
-
-/* ENSURE USER HAS ACCOUNT CODE */
-
-async function ensureAccountCode(username,userData){
-
-let code=userData.accountCode || "";
-
-if(code){
-
-const codeRef=ref(db,"accountCodes/"+code);
-const codeSnap=await get(codeRef);
-
-if(!codeSnap.exists()){
-
-const result=await runTransaction(
-codeRef,
-current=>{
-if(current===null)return username;
-return;
-},
-{applyLocally:false}
-);
-
-if(result.committed){
-return code;
-}
-
-}
-
-if(codeSnap.exists() && codeSnap.val()===username){
-return code;
-}
-
-}
-
-code=await reserveNewCode(username);
-
-await update(ref(db,"users/"+username),{
-accountCode:code
-});
-
-return code;
-
-}
-
-
-/* OPEN CHAT */
-
-function enterChat(name,photo){
-
-localStorage.setItem("lezzfi_name",name);
-localStorage.setItem("lezzfi_photo",photo || "");
-
-document.getElementById("join").style.display="none";
-document.getElementById("chatPage").style.display="flex";
-
-startChat();
-
-}
-
-
-/* SHOW GENERATED CODE */
-
-function showAccountCode(code){
-
-currentAccountCode=code;
-
-document.getElementById("generatedCode").textContent=code;
-document.getElementById("getCodeModal").style.display="flex";
-
-}
-
-
-/* COPY ACCOUNT CODE */
-
-window.copyAccountCode=async function(){
-
-if(!currentAccountCode)return;
-
-try{
-
-await navigator.clipboard.writeText(currentAccountCode);
-alert("Account code copied!");
-
-}catch(error){
-
-const temp=document.createElement("textarea");
-temp.value=currentAccountCode;
-document.body.appendChild(temp);
-temp.select();
-document.execCommand("copy");
-temp.remove();
-
-alert("Account code copied!");
-
-}
-
-};
-
-
-/* CLOSE CODE POPUP */
-
-window.closeCodeModal=function(){
-document.getElementById("getCodeModal").style.display="none";
-};
-
-
-/* OPEN CODE LOGIN */
-
-window.openCodeLogin=function(){
-
-document.getElementById("codeInput").value="";
-document.getElementById("codeLoginMessage").textContent="";
-document.getElementById("codeLoginModal").style.display="flex";
-
-setTimeout(()=>{
-document.getElementById("codeInput").focus();
-},100);
-
-};
-
-
-/* CLOSE CODE LOGIN */
-
-window.closeCodeLogin=function(){
-document.getElementById("codeLoginModal").style.display="none";
-};
-
-
-/* LOGIN WITH ACCOUNT CODE */
-
-window.loginWithCode=async function(){
-
-const input=document.getElementById("codeInput");
-const btn=document.getElementById("codeLoginBtn");
-const message=document.getElementById("codeLoginMessage");
-
-const code=input.value.trim().toUpperCase();
-
-if(!/^[A-Z0-9]{4}$/.test(code)){
-message.textContent="Enter a valid 4-character code.";
-return;
-}
-
-btn.disabled=true;
-btn.textContent="Please wait...";
-message.textContent="";
-
-try{
-
-const codeSnap=await get(ref(db,"accountCodes/"+code));
-
-if(!codeSnap.exists()){
-throw new Error("Invalid account code.");
-}
-
-const username=codeSnap.val();
-
-const userSnap=await get(ref(db,"users/"+username));
-
-if(!userSnap.exists()){
-throw new Error("Account not found.");
-}
-
-const user=userSnap.val();
-
-if(!user || !user.name){
-throw new Error("Account information is unavailable.");
-}
-
-closeCodeLogin();
-
-enterChat(user.name,user.photo || "");
-
-}catch(error){
-
-console.error(error);
-message.textContent=error.message || "Login failed.";
-
-}finally{
-
-btn.disabled=false;
-btn.textContent="Login";
-
-}
-
-};
 
 
 /* JOIN CHAT */
@@ -1133,47 +767,30 @@ const username=getUserId(name);
 const userRef=ref(db,"users/"+username);
 const snap=await get(userRef);
 
-const oldUser=snap.exists()?snap.val():{};
-
 let photo="";
 
 if(file){
 photo=await uploadPhoto(file);
 }else if(snap.exists()){
-photo=oldUser.photo || "";
+photo=snap.val().photo || "";
 }
 
-await set(userRef,{
-...oldUser,
-name:name,
-photo:photo
-});
+await set(userRef,{name:name,photo:photo});
 
-const accountCode=await ensureAccountCode(
-username,
-{
-...oldUser,
-name:name,
-photo:photo
-}
-);
+localStorage.setItem("lezzfi_name",name);
+localStorage.setItem("lezzfi_photo",photo);
 
-enterChat(name,photo);
+document.getElementById("join").style.display="none";
+document.getElementById("chatPage").style.display="flex";
 
-if(!oldUser.accountCode){
-showAccountCode(accountCode);
-}
+startChat();
 
 }catch(error){
-
 console.error(error);
 alert("Login failed: "+error.message);
-
 }finally{
-
 btn.disabled=false;
 btn.textContent="Join Chat";
-
 }
 
 };
@@ -1392,7 +1009,7 @@ seenElement.textContent=someoneSeen?"Seen":"";
 }
 
 
-/* NEW MESSAGE TIME: DATE + 12 HOUR AM/PM */
+/* NEW MESSAGE TIME: DATE + 24 HOUR */
 
 function getMessageTime(){
 
@@ -1403,10 +1020,10 @@ day:"2-digit",
 month:"short"
 });
 
-const time=now.toLocaleTimeString("en-US",{
+const time=now.toLocaleTimeString("en-GB",{
 hour:"2-digit",
 minute:"2-digit",
-hour12:true
+hour12:false
 });
 
 return date+" • "+time;
@@ -1414,47 +1031,48 @@ return date+" • "+time;
 }
 
 
-/* FORMAT OLD STORED TIMES TO 12 HOUR */
+/* FORMAT OLD STORED TIMES */
 
 function formatStoredTime(value){
 
 if(!value)return "";
 
 const dateAndTime=value.match(
-/^(.*?•\s*)(\d{1,2}):(\d{2})\s*(AM|PM)?$/i
+/^(.*?•\s*)(\d{1,2}):(\d{2})\s*(AM|PM)$/i
 );
 
-const oldTime=value.match(
- /^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i
-);
+if(dateAndTime){
 
-const match=dateAndTime || oldTime;
+let hour=parseInt(dateAndTime[2],10);
+const minute=dateAndTime[3];
+const period=dateAndTime[4].toUpperCase();
 
-if(!match)return value;
+if(period==="PM" && hour!==12)hour+=12;
+if(period==="AM" && hour===12)hour=0;
 
-let hour=parseInt(dateAndTime?match[2]:match[1],10);
-const minute=dateAndTime?match[3]:match[2];
-const period=dateAndTime?match[4]:match[3];
-
-if(period){
-
-const ampm=period.toUpperCase();
-
-if(ampm==="PM" && hour!==12)hour+=12;
-if(ampm==="AM" && hour===12)hour=0;
+return dateAndTime[1]+
+String(hour).padStart(2,"0")+":"+minute;
 
 }
 
-const finalHour=hour%24;
-const finalPeriod=finalHour>=12?"PM":"AM";
-const displayHour=finalHour%12 || 12;
+const oldTime=value.match(
+/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i
+);
 
-const formatted=
-String(displayHour).padStart(2,"0")+":"+minute+" "+finalPeriod;
+if(oldTime){
 
-return dateAndTime
-?dateAndTime[1]+formatted
-:formatted;
+let hour=parseInt(oldTime[1],10);
+const minute=oldTime[2];
+const period=oldTime[3].toUpperCase();
+
+if(period==="PM" && hour!==12)hour+=12;
+if(period==="AM" && hour===12)hour=0;
+
+return String(hour).padStart(2,"0")+":"+minute;
+
+}
+
+return value;
 
 }
 
@@ -1773,81 +1391,6 @@ selectedMessageId=null;
 menuBackdrop.addEventListener("click",hideMessageMenu);
 
 
-/* CUSTOM EDIT POPUP FUNCTIONS */
-
-function openEditModal(id){
-
-const m=messageCache[id];
-if(!m)return;
-
-editingMessageId=id;
-
-document.getElementById("editMessageInput").value=m.message || "";
-document.getElementById("editModal").style.display="flex";
-
-setTimeout(()=>{
-document.getElementById("editMessageInput").focus();
-},100);
-
-}
-
-window.closeEditModal=function(){
-
-document.getElementById("editModal").style.display="none";
-editingMessageId=null;
-
-};
-
-
-/* SAVE EDITED MESSAGE */
-
-window.saveEditedMessage=async function(){
-
-if(!editingMessageId)return;
-
-const id=editingMessageId;
-const m=messageCache[id];
-
-if(!m){
-closeEditModal();
-return;
-}
-
-const editedText=document.getElementById("editMessageInput").value.trim();
-
-if(!editedText){
-alert("Message cannot be empty.");
-return;
-}
-
-const saveBtn=document.getElementById("saveEditBtn");
-saveBtn.disabled=true;
-saveBtn.textContent="Saving...";
-
-try{
-
-await update(ref(db,"messages/"+id),{
-message:editedText,
-edited:true
-});
-
-closeEditModal();
-
-}catch(error){
-
-console.error(error);
-alert("Edit failed: "+error.message);
-
-}finally{
-
-saveBtn.disabled=false;
-saveBtn.textContent="Save Changes";
-
-}
-
-};
-
-
 /* MENU CLICK HANDLER */
 
 messageMenu.addEventListener("click",async function(e){
@@ -1917,7 +1460,31 @@ return;
 }
 
 hideMessageMenu();
-openEditModal(id);
+
+const newText=prompt("Edit your message:",m.message || "");
+
+if(newText===null)return;
+
+const editedText=newText.trim();
+
+if(!editedText){
+alert("Message cannot be empty.");
+return;
+}
+
+try{
+
+await update(ref(db,"messages/"+id),{
+message:editedText,
+edited:true
+});
+
+}catch(error){
+
+console.error(error);
+alert("Edit failed: "+error.message);
+
+}
 
 return;
 
@@ -2007,55 +1574,88 @@ alert("Delete failed: "+error.message);
 });
 
 
-/* CLOSE POPUPS ON ESCAPE */
+/* CLOSE MENU ON ESCAPE */
 
 document.addEventListener("keydown",function(e){
 
 if(e.key==="Escape"){
 hideMessageMenu();
-closeEditModal();
-closeCodeModal();
-closeCodeLogin();
+closeAdminModal();
 }
 
 });
 
 
-/* CLOSE EDIT POPUP WHEN BACKGROUND CLICKED */
-
-document.getElementById("editModal").addEventListener("click",function(e){
-
-if(e.target===this){
-closeEditModal();
-}
-
-});
-
-
-/* CLOSE MENU ON CHAT SCROLL */
-
-chatBox.addEventListener("scroll",function(){
-
-if(messageMenu.style.display==="block"){
-hideMessageMenu();
-}
-
-});
-
-
-/* ADMIN */
+/* ADMIN - CUSTOM PASSWORD POPUP */
 
 window.openAdmin=function(){
 
-const pass=prompt("Admin Password");
+const modal=document.getElementById("adminModal");
+const input=document.getElementById("adminPasswordInput");
+const error=document.getElementById("adminError");
 
-if(pass==="AP162905"){
+input.value="";
+error.style.display="none";
+
+modal.style.display="flex";
+
+setTimeout(()=>{
+input.focus();
+},100);
+
+};
+
+
+window.closeAdminModal=function(){
+
+document.getElementById("adminModal").style.display="none";
+document.getElementById("adminPasswordInput").value="";
+document.getElementById("adminError").style.display="none";
+
+};
+
+
+window.verifyAdminPassword=function(){
+
+const input=document.getElementById("adminPasswordInput");
+const error=document.getElementById("adminError");
+
+if(input.value==="AP162905"){
+
+closeAdminModal();
 document.getElementById("adminPanel").style.display="block";
-}else if(pass!==null){
-alert("Wrong Password");
+
+}else{
+
+error.style.display="block";
+input.value="";
+input.focus();
+
 }
 
 };
+
+
+/* ADMIN PASSWORD ENTER KEY */
+
+document.getElementById("adminPasswordInput").addEventListener("keydown",function(e){
+
+if(e.key==="Enter"){
+verifyAdminPassword();
+}
+
+});
+
+
+/* CLOSE ADMIN POPUP ON BACKDROP */
+
+document.getElementById("adminModal").addEventListener("click",function(e){
+
+if(e.target===this){
+closeAdminModal();
+}
+
+});
 
 
 /* LOGOUT */
