@@ -1,0 +1,2095 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lezz-Fi Chat</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+margin:0;
+font-family:Arial,sans-serif;
+color:white;
+background:
+radial-gradient(ellipse at 50% 35%,#1e3a70 0%,transparent 55%),
+linear-gradient(145deg,#080f20,#101e3c,#0b1730);
+min-height:100vh;
+}
+
+/* JOIN PAGE */
+
+#join{
+display:flex;
+flex-direction:column;
+width:100%;
+max-width:340px;
+margin:0 auto;
+padding:100px 10px 30px;
+gap:15px;
+}
+
+#join h2{
+text-align:center;
+font-size:34px;
+margin:20px 0 35px;
+letter-spacing:-1px;
+}
+
+.made{
+text-align:center;
+color:#aab7d0;
+letter-spacing:3px;
+font-size:15px;
+margin:0 0 22px;
+}
+
+#username{
+width:100%;
+height:58px;
+border:1px solid rgba(255,255,255,.15);
+border-radius:15px;
+background:#f8fafc;
+color:#263247;
+font-size:16px;
+padding:0 17px;
+outline:none;
+}
+
+.photo-row{
+width:100%;
+display:flex;
+align-items:center;
+gap:12px;
+}
+
+#photoPicker{
+flex:1;
+min-width:0;
+height:58px;
+display:flex;
+align-items:center;
+justify-content:center;
+gap:9px;
+cursor:pointer;
+border:1px solid rgba(255,255,255,.18);
+border-radius:15px;
+background:linear-gradient(135deg,#2563eb,#173fae);
+color:white;
+font-size:15px;
+font-weight:600;
+box-shadow:0 5px 18px rgba(37,99,235,.25);
+transition:.2s;
+}
+
+#photoPicker:active{transform:scale(.97)}
+.photo-icon{font-size:20px}
+
+#photoLabel{
+white-space:nowrap;
+overflow:hidden;
+text-overflow:ellipsis;
+}
+
+#photoPreviewBox{
+width:58px;
+height:58px;
+flex-shrink:0;
+border-radius:50%;
+border:2px solid #60a5fa;
+background:linear-gradient(135deg,#263d68,#101e3c);
+display:flex;
+align-items:center;
+justify-content:center;
+overflow:hidden;
+box-shadow:0 3px 15px rgba(37,99,235,.3);
+}
+
+#preview{
+width:100%;
+height:100%;
+object-fit:cover;
+display:none;
+}
+
+#previewPlaceholder{
+font-size:23px;
+color:#aab7d0;
+}
+
+#photoFile{display:none}
+
+#joinBtn{
+width:100%;
+height:58px;
+border:0;
+border-radius:15px;
+background:linear-gradient(135deg,#2563eb,#1d4ed8);
+color:white;
+font-size:18px;
+font-weight:600;
+box-shadow:0 5px 20px rgba(37,99,235,.3);
+}
+
+#joinBtn:disabled{opacity:.6}
+
+#haveCode{
+text-align:center;
+font-size:13px;
+color:#aab7d0;
+margin-top:-5px;
+cursor:pointer;
+}
+
+#haveCode span{
+color:#60a5fa;
+font-weight:600;
+}
+
+/* ACCOUNT CODE MODALS */
+
+.code-modal{
+display:none;
+position:fixed;
+inset:0;
+z-index:10000;
+background:rgba(0,0,0,.7);
+align-items:center;
+justify-content:center;
+padding:20px;
+}
+
+.code-box{
+width:100%;
+max-width:330px;
+padding:25px 20px;
+border:1px solid rgba(255,255,255,.15);
+border-radius:20px;
+background:linear-gradient(145deg,#172b4b,#0d1930);
+box-shadow:0 15px 45px rgba(0,0,0,.5);
+text-align:center;
+}
+
+.code-box h3{
+font-size:22px;
+letter-spacing:1px;
+margin:0 0 12px;
+}
+
+.code-box p{
+font-size:13px;
+line-height:1.5;
+color:#aab7d0;
+margin:0 0 18px;
+}
+
+#generatedCode{
+font-size:30px;
+font-weight:bold;
+letter-spacing:7px;
+color:#93c5fd;
+padding:16px 8px;
+margin:12px 0 18px;
+background:rgba(37,99,235,.13);
+border:1px dashed #60a5fa;
+border-radius:12px;
+}
+
+.code-action{
+width:100%;
+height:46px;
+border:0;
+border-radius:11px;
+background:linear-gradient(135deg,#2563eb,#1d4ed8);
+color:white;
+font-size:15px;
+font-weight:600;
+margin-top:9px;
+}
+
+.code-secondary{
+background:rgba(255,255,255,.1);
+border:1px solid rgba(255,255,255,.15);
+}
+
+#codeInput{
+width:100%;
+height:55px;
+border:1px solid rgba(255,255,255,.2);
+border-radius:12px;
+background:#f8fafc;
+color:#172033;
+text-align:center;
+font-size:23px;
+font-weight:bold;
+letter-spacing:7px;
+outline:none;
+text-transform:uppercase;
+margin:5px 0 10px;
+}
+
+#codeLoginMessage{
+font-size:12px;
+color:#fca5a5;
+min-height:16px;
+margin-top:8px;
+}
+
+/* CUSTOM EDIT MODAL */
+
+#editModal{
+display:none;
+position:fixed;
+inset:0;
+z-index:11000;
+background:rgba(0,0,0,.72);
+align-items:center;
+justify-content:center;
+padding:20px;
+}
+
+.edit-box{
+width:100%;
+max-width:380px;
+padding:23px 20px 18px;
+border:1px solid rgba(255,255,255,.15);
+border-radius:19px;
+background:linear-gradient(145deg,#1b3154,#0d1930);
+box-shadow:0 15px 45px rgba(0,0,0,.55);
+}
+
+.edit-title{
+font-size:19px;
+font-weight:600;
+margin:0 0 17px;
+color:#eaf2ff;
+}
+
+#editMessageInput{
+width:100%;
+min-height:115px;
+max-height:220px;
+resize:vertical;
+padding:13px;
+border:1px solid rgba(147,197,253,.3);
+border-radius:12px;
+outline:none;
+background:#0c1930;
+color:white;
+font-family:Arial,sans-serif;
+font-size:15px;
+line-height:1.5;
+}
+
+#editMessageInput:focus{
+border-color:#60a5fa;
+box-shadow:0 0 0 2px rgba(96,165,250,.12);
+}
+
+.edit-buttons{
+display:flex;
+justify-content:flex-end;
+gap:10px;
+margin-top:17px;
+}
+
+.edit-buttons button{
+height:42px;
+padding:0 17px;
+border-radius:10px;
+font-size:14px;
+font-weight:600;
+}
+
+#cancelEditBtn{
+background:rgba(255,255,255,.08);
+color:#dbeafe;
+border:1px solid rgba(255,255,255,.15);
+}
+
+#saveEditBtn{
+background:linear-gradient(135deg,#2563eb,#1d4ed8);
+color:white;
+border:0;
+}
+
+#saveEditBtn:disabled{
+opacity:.6;
+}
+
+/* CHAT PAGE */
+
+#chatPage{
+display:none;
+flex-direction:column;
+height:100vh;
+height:100dvh;
+overflow:hidden;
+}
+
+header{
+flex-shrink:0;
+background:rgba(12,22,43,.9);
+padding:15px 25px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+border-bottom:1px solid rgba(255,255,255,.12);
+backdrop-filter:blur(15px);
+}
+
+.top-btn{
+width:48px;
+height:48px;
+display:flex;
+justify-content:center;
+align-items:center;
+color:white;
+font-size:25px;
+cursor:pointer;
+background:rgba(255,255,255,.08);
+border:1px solid rgba(255,255,255,.22);
+border-radius:15px;
+box-shadow:inset 0 1px 1px rgba(255,255,255,.12);
+}
+
+.top-btn:active{transform:scale(.93)}
+
+#chat{
+flex:1;
+min-height:0;
+overflow-y:auto;
+padding:15px;
+scrollbar-width:thin;
+}
+
+/* MESSAGE CARDS */
+
+.msg{
+max-width:78%;
+padding:10px;
+margin:8px 0;
+border-radius:16px;
+word-wrap:break-word;
+position:relative;
+touch-action:pan-y;
+user-select:none;
+-webkit-user-select:none;
+transition:transform .15s ease;
+}
+
+.me{
+margin-left:auto;
+background:linear-gradient(135deg,#2563eb,#2160d9);
+border-bottom-right-radius:5px;
+}
+
+.other{
+background:#263b60;
+border-bottom-left-radius:5px;
+}
+
+.msg-layout{
+display:flex;
+gap:8px;
+align-items:flex-start;
+}
+
+.profile-img{
+width:34px;
+height:34px;
+flex-shrink:0;
+border-radius:50%;
+object-fit:cover;
+border:1px solid rgba(255,255,255,.2);
+}
+
+.msg-content{
+min-width:0;
+flex:1;
+}
+
+.name{
+font-size:12px;
+font-weight:500;
+color:#d4def3;
+margin-bottom:5px;
+}
+
+.message-text{
+font-size:15px;
+line-height:1.4;
+overflow-wrap:anywhere;
+user-select:text;
+-webkit-user-select:text;
+}
+
+.edited-label{
+font-size:10px;
+opacity:.65;
+}
+
+.meta{
+display:flex;
+justify-content:flex-end;
+align-items:center;
+gap:7px;
+margin-top:6px;
+}
+
+.time{
+font-size:10px;
+opacity:.75;
+}
+
+.seen{
+font-size:10px;
+opacity:.7;
+}
+
+/* REPLY QUOTE */
+
+.reply-quote{
+padding:7px 9px;
+margin:0 0 8px;
+border-left:3px solid #93c5fd;
+background:rgba(0,0,0,.18);
+border-radius:5px;
+cursor:pointer;
+overflow:hidden;
+}
+
+.reply-quote-name{
+font-size:11px;
+font-weight:bold;
+color:#bfdbfe;
+margin-bottom:3px;
+}
+
+.reply-quote-text{
+font-size:12px;
+opacity:.85;
+white-space:nowrap;
+overflow:hidden;
+text-overflow:ellipsis;
+}
+
+/* REPLY PREVIEW */
+
+#replyPreview{
+display:none;
+flex-shrink:0;
+padding:9px 14px;
+background:rgba(18,35,67,.98);
+border-top:1px solid rgba(255,255,255,.1);
+align-items:center;
+gap:10px;
+}
+
+#replyPreviewInfo{
+flex:1;
+min-width:0;
+border-left:3px solid #60a5fa;
+padding-left:9px;
+}
+
+#replyPreviewName{
+font-size:12px;
+font-weight:bold;
+color:#93c5fd;
+margin-bottom:3px;
+}
+
+#replyPreviewText{
+font-size:12px;
+opacity:.8;
+white-space:nowrap;
+overflow:hidden;
+text-overflow:ellipsis;
+}
+
+#cancelReply{
+width:30px;
+height:30px;
+border:0;
+border-radius:50%;
+background:rgba(255,255,255,.12);
+color:white;
+font-size:18px;
+}
+
+/* MESSAGE MENU */
+
+#menuBackdrop{
+display:none;
+position:fixed;
+inset:0;
+z-index:9998;
+background:transparent;
+}
+
+#messageMenu{
+display:none;
+position:fixed;
+z-index:9999;
+min-width:180px;
+padding:6px;
+border:1px solid rgba(255,255,255,.15);
+border-radius:13px;
+background:#172844;
+box-shadow:0 12px 35px rgba(0,0,0,.45);
+}
+
+.menu-option{
+width:100%;
+display:block;
+text-align:left;
+padding:12px 13px;
+border:0;
+border-radius:8px;
+background:transparent;
+color:white;
+font-size:14px;
+}
+
+.menu-option:active{
+background:rgba(255,255,255,.12);
+}
+
+.menu-option.delete-option{color:#fca5a5}
+
+/* ADMIN */
+
+#adminPanel{
+display:none;
+flex-shrink:0;
+padding:12px;
+background:#1e293b;
+text-align:center;
+}
+
+#adminPanel button{
+padding:10px 15px;
+border:0;
+border-radius:10px;
+background:#dc2626;
+color:white;
+}
+
+/* MESSAGE INPUT */
+
+#bottom{
+flex-shrink:0;
+display:flex;
+gap:10px;
+padding:12px 16px 28px;
+background:rgba(10,22,47,.9);
+border-top:1px solid rgba(255,255,255,.06);
+}
+
+#message{
+flex:1;
+min-width:0;
+height:65px;
+padding:12px 18px;
+border:0;
+border-radius:17px;
+font-size:17px;
+outline:none;
+background:#f8fafc;
+color:#111827;
+}
+
+#bottom button{
+padding:0 22px;
+height:65px;
+border:0;
+border-radius:17px;
+background:#2563eb;
+color:white;
+font-size:16px;
+font-weight:600;
+}
+
+button{cursor:pointer}
+
+.msg-highlight{
+outline:2px solid #93c5fd;
+}
+
+@media(max-height:650px){
+#join{padding-top:35px}
+}
+</style>
+</head>
+
+<body>
+
+<!-- JOIN PAGE -->
+
+<div id="join">
+<h2>Lezz-fi Chat</h2>
+<p class="made">MADE BY MAHIN</p>
+
+<input id="username" type="text" placeholder="Enter your name" autocomplete="name">
+
+<div class="photo-row">
+<label id="photoPicker" for="photoFile">
+<span class="photo-icon">＋</span>
+<span id="photoLabel">Choose Profile Photo</span>
+</label>
+
+<div id="photoPreviewBox">
+<img id="preview" alt="Profile Preview">
+<span id="previewPlaceholder">👤</span>
+</div>
+</div>
+
+<input id="photoFile" type="file" accept="image/*">
+
+<button id="joinBtn" onclick="joinChat()">Join Chat</button>
+
+<p id="haveCode" onclick="openCodeLogin()">Have a Code?</p>
+</div>
+
+
+<!-- CHAT PAGE -->
+
+<div id="chatPage">
+
+<header>
+<button class="top-btn" onclick="openAdmin()">ꑭ</button>
+<button class="top-btn" onclick="logout()">→</button>
+</header>
+
+<div id="adminPanel">
+<button onclick="clearAllChats()">🗑️ Clear All Chats</button>
+</div>
+
+<div id="chat"></div>
+
+<div id="replyPreview">
+<div id="replyPreviewInfo">
+<div id="replyPreviewName"></div>
+<div id="replyPreviewText"></div>
+</div>
+<button id="cancelReply" onclick="cancelReply()">×</button>
+</div>
+
+<div id="bottom">
+<input id="message" placeholder="Type message..." autocomplete="off">
+<button onclick="sendMsg()">Send</button>
+</div>
+
+</div>
+
+<div id="menuBackdrop"></div>
+<div id="messageMenu"></div>
+
+
+<!-- GET A CODE MODAL -->
+
+<div class="code-modal" id="getCodeModal">
+<div class="code-box">
+
+<h3>GET A CODE</h3>
+
+<p>Save this code safely. You can use it to access your account from another phone.</p>
+
+<div id="generatedCode">----</div>
+
+<button class="code-action" onclick="copyAccountCode()">Copy Code</button>
+<button class="code-action code-secondary" onclick="closeCodeModal()">Continue to Chat</button>
+
+</div>
+</div>
+
+
+<!-- HAVE A CODE LOGIN MODAL -->
+
+<div class="code-modal" id="codeLoginModal">
+<div class="code-box">
+
+<h3>LOGIN WITH CODE</h3>
+
+<p>Enter your 4-character account code to recover your account.</p>
+
+<input
+id="codeInput"
+type="text"
+maxlength="4"
+placeholder="S3KA"
+autocomplete="off"
+>
+
+<button class="code-action" id="codeLoginBtn" onclick="loginWithCode()">Login</button>
+<button class="code-action code-secondary" onclick="closeCodeLogin()">Cancel</button>
+
+<div id="codeLoginMessage"></div>
+
+</div>
+</div>
+
+
+<!-- CUSTOM EDIT MESSAGE MODAL -->
+
+<div id="editModal">
+<div class="edit-box">
+
+<h3 class="edit-title">Edit Message</h3>
+
+<textarea id="editMessageInput" placeholder="Edit your message..."></textarea>
+
+<div class="edit-buttons">
+<button id="cancelEditBtn" onclick="closeEditModal()">Cancel</button>
+<button id="saveEditBtn" onclick="saveEditedMessage()">Save Changes</button>
+</div>
+
+</div>
+</div>
+
+
+<script type="module">
+
+import {initializeApp}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+import {
+getDatabase,
+ref,
+push,
+set,
+get,
+remove,
+update,
+runTransaction,
+onChildAdded,
+onChildChanged,
+onChildRemoved
+}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+
+/* FIREBASE CONFIG */
+
+const firebaseConfig = {
+apiKey:"AIzaSyDN_rycfVW0HrqAlIIHfWVqumhAPQfetLs",
+authDomain:"lezz-fi.firebaseapp.com",
+databaseURL:"https://lezz-fi-default-rtdb.firebaseio.com",
+projectId:"lezz-fi",
+storageBucket:"lezz-fi.firebasestorage.app",
+messagingSenderId:"156046703842",
+appId:"1:156046703842:web:482610a2c1180dadffb2bb",
+measurementId:"G-F62GEFZ0JV"
+};
+
+const app=initializeApp(firebaseConfig);
+const db=getDatabase(app);
+
+
+/* CLOUDINARY CONFIG */
+
+const CLOUD_NAME="poelpwro";
+const UPLOAD_PRESET="lezzfi_profile";
+const DEFAULT_AVATAR="https://i.imgur.com/4M34hi2.png";
+
+
+/* USER ID */
+
+function getUserId(name){
+return (name || "").toLowerCase().replace(/\s+/g,"");
+}
+
+
+/* STATE */
+
+let chatStarted=false;
+let replyTarget=null;
+let selectedMessageId=null;
+let messageCache={};
+let currentAccountCode="";
+let editingMessageId=null;
+
+const chatBox=document.getElementById("chat");
+const messageInput=document.getElementById("message");
+const messageMenu=document.getElementById("messageMenu");
+const menuBackdrop=document.getElementById("menuBackdrop");
+
+
+/* PHOTO PREVIEW */
+
+const photoFile=document.getElementById("photoFile");
+let previewURL=null;
+
+photoFile.addEventListener("change",function(){
+
+const file=this.files[0];
+if(!file)return;
+
+if(!file.type.startsWith("image/")){
+alert("Please select an image file.");
+this.value="";
+return;
+}
+
+if(file.size>8*1024*1024){
+alert("Image must be smaller than 8 MB.");
+this.value="";
+return;
+}
+
+const preview=document.getElementById("preview");
+
+if(previewURL)URL.revokeObjectURL(previewURL);
+
+previewURL=URL.createObjectURL(file);
+preview.src=previewURL;
+preview.style.display="block";
+
+document.getElementById("previewPlaceholder").style.display="none";
+document.getElementById("photoLabel").textContent="Photo Selected ✓";
+
+});
+
+
+/* UPLOAD PHOTO */
+
+async function uploadPhoto(file){
+
+const formData=new FormData();
+formData.append("file",file);
+formData.append("upload_preset",UPLOAD_PRESET);
+
+const response=await fetch(
+`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`,
+{method:"POST",body:formData}
+);
+
+const result=await response.json();
+
+if(!response.ok || !result.secure_url){
+throw new Error(result.error?.message || "Cloudinary upload failed.");
+}
+
+return result.secure_url;
+
+}
+
+
+/* GENERATE UNIQUE 4 CHARACTER CODE */
+
+function randomAccountCode(){
+
+const chars="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+let code="";
+
+for(let i=0;i<4;i++){
+code+=chars.charAt(Math.floor(Math.random()*chars.length));
+}
+
+return code;
+
+}
+
+
+/* RESERVE UNIQUE CODE IN FIREBASE */
+
+async function reserveNewCode(username){
+
+for(let attempt=0;attempt<30;attempt++){
+
+const code=randomAccountCode();
+const codeRef=ref(db,"accountCodes/"+code);
+
+const result=await runTransaction(
+codeRef,
+current=>{
+if(current===null)return username;
+return;
+},
+{applyLocally:false}
+);
+
+if(result.committed){
+return code;
+}
+
+}
+
+throw new Error("Could not generate a unique code. Please try again.");
+
+}
+
+
+/* ENSURE USER HAS ACCOUNT CODE */
+
+async function ensureAccountCode(username,userData){
+
+let code=userData.accountCode || "";
+
+if(code){
+
+const codeRef=ref(db,"accountCodes/"+code);
+const codeSnap=await get(codeRef);
+
+if(!codeSnap.exists()){
+
+const result=await runTransaction(
+codeRef,
+current=>{
+if(current===null)return username;
+return;
+},
+{applyLocally:false}
+);
+
+if(result.committed){
+return code;
+}
+
+}
+
+if(codeSnap.exists() && codeSnap.val()===username){
+return code;
+}
+
+}
+
+code=await reserveNewCode(username);
+
+await update(ref(db,"users/"+username),{
+accountCode:code
+});
+
+return code;
+
+}
+
+
+/* OPEN CHAT */
+
+function enterChat(name,photo){
+
+localStorage.setItem("lezzfi_name",name);
+localStorage.setItem("lezzfi_photo",photo || "");
+
+document.getElementById("join").style.display="none";
+document.getElementById("chatPage").style.display="flex";
+
+startChat();
+
+}
+
+
+/* SHOW GENERATED CODE */
+
+function showAccountCode(code){
+
+currentAccountCode=code;
+
+document.getElementById("generatedCode").textContent=code;
+document.getElementById("getCodeModal").style.display="flex";
+
+}
+
+
+/* COPY ACCOUNT CODE */
+
+window.copyAccountCode=async function(){
+
+if(!currentAccountCode)return;
+
+try{
+
+await navigator.clipboard.writeText(currentAccountCode);
+alert("Account code copied!");
+
+}catch(error){
+
+const temp=document.createElement("textarea");
+temp.value=currentAccountCode;
+document.body.appendChild(temp);
+temp.select();
+document.execCommand("copy");
+temp.remove();
+
+alert("Account code copied!");
+
+}
+
+};
+
+
+/* CLOSE CODE POPUP */
+
+window.closeCodeModal=function(){
+document.getElementById("getCodeModal").style.display="none";
+};
+
+
+/* OPEN CODE LOGIN */
+
+window.openCodeLogin=function(){
+
+document.getElementById("codeInput").value="";
+document.getElementById("codeLoginMessage").textContent="";
+document.getElementById("codeLoginModal").style.display="flex";
+
+setTimeout(()=>{
+document.getElementById("codeInput").focus();
+},100);
+
+};
+
+
+/* CLOSE CODE LOGIN */
+
+window.closeCodeLogin=function(){
+document.getElementById("codeLoginModal").style.display="none";
+};
+
+
+/* LOGIN WITH ACCOUNT CODE */
+
+window.loginWithCode=async function(){
+
+const input=document.getElementById("codeInput");
+const btn=document.getElementById("codeLoginBtn");
+const message=document.getElementById("codeLoginMessage");
+
+const code=input.value.trim().toUpperCase();
+
+if(!/^[A-Z0-9]{4}$/.test(code)){
+message.textContent="Enter a valid 4-character code.";
+return;
+}
+
+btn.disabled=true;
+btn.textContent="Please wait...";
+message.textContent="";
+
+try{
+
+const codeSnap=await get(ref(db,"accountCodes/"+code));
+
+if(!codeSnap.exists()){
+throw new Error("Invalid account code.");
+}
+
+const username=codeSnap.val();
+
+const userSnap=await get(ref(db,"users/"+username));
+
+if(!userSnap.exists()){
+throw new Error("Account not found.");
+}
+
+const user=userSnap.val();
+
+if(!user || !user.name){
+throw new Error("Account information is unavailable.");
+}
+
+closeCodeLogin();
+
+enterChat(user.name,user.photo || "");
+
+}catch(error){
+
+console.error(error);
+message.textContent=error.message || "Login failed.";
+
+}finally{
+
+btn.disabled=false;
+btn.textContent="Login";
+
+}
+
+};
+
+
+/* JOIN CHAT */
+
+window.joinChat=async function(){
+
+const name=document.getElementById("username").value.trim();
+const file=photoFile.files[0];
+
+if(!name){
+alert("Enter your name first.");
+return;
+}
+
+const btn=document.getElementById("joinBtn");
+btn.disabled=true;
+btn.textContent="Please wait...";
+
+try{
+
+const username=getUserId(name);
+const userRef=ref(db,"users/"+username);
+const snap=await get(userRef);
+
+const oldUser=snap.exists()?snap.val():{};
+
+let photo="";
+
+if(file){
+photo=await uploadPhoto(file);
+}else if(snap.exists()){
+photo=oldUser.photo || "";
+}
+
+await set(userRef,{
+...oldUser,
+name:name,
+photo:photo
+});
+
+const accountCode=await ensureAccountCode(
+username,
+{
+...oldUser,
+name:name,
+photo:photo
+}
+);
+
+enterChat(name,photo);
+
+if(!oldUser.accountCode){
+showAccountCode(accountCode);
+}
+
+}catch(error){
+
+console.error(error);
+alert("Login failed: "+error.message);
+
+}finally{
+
+btn.disabled=false;
+btn.textContent="Join Chat";
+
+}
+
+};
+
+
+/* SAVED LOGIN */
+
+const savedName=localStorage.getItem("lezzfi_name");
+
+if(savedName){
+document.getElementById("join").style.display="none";
+document.getElementById("chatPage").style.display="flex";
+startChat();
+}
+
+
+/* START CHAT */
+
+function startChat(){
+
+if(chatStarted)return;
+chatStarted=true;
+
+const messagesRef=ref(db,"messages");
+
+onChildAdded(messagesRef,(data)=>{
+messageCache[data.key]=data.val();
+renderMessage(data.key,data.val(),true);
+});
+
+onChildChanged(messagesRef,(data)=>{
+messageCache[data.key]=data.val();
+renderMessage(data.key,data.val(),false);
+});
+
+onChildRemoved(messagesRef,(data)=>{
+delete messageCache[data.key];
+
+const old=document.getElementById("msg-"+data.key);
+if(old)old.remove();
+});
+
+}
+
+
+/* HIDDEN MESSAGE CHECK */
+
+function isHiddenForMe(m){
+
+const myId=getUserId(localStorage.getItem("lezzfi_name"));
+
+return !!(m.deletedFor && m.deletedFor[myId]===true);
+
+}
+
+
+/* RENDER MESSAGE */
+
+function renderMessage(id,m,isNew=false){
+
+if(!m)return;
+
+const existing=document.getElementById("msg-"+id);
+
+if(isHiddenForMe(m)){
+if(existing)existing.remove();
+return;
+}
+
+const myId=getUserId(localStorage.getItem("lezzfi_name"));
+const isMe=getUserId(m.name)===myId;
+
+const div=document.createElement("div");
+div.className="msg "+(isMe?"me":"other");
+div.id="msg-"+id;
+div.dataset.messageId=id;
+
+const layout=document.createElement("div");
+layout.className="msg-layout";
+
+const img=document.createElement("img");
+img.className="profile-img";
+img.src=m.photo || DEFAULT_AVATAR;
+img.onerror=function(){this.src=DEFAULT_AVATAR;};
+
+const content=document.createElement("div");
+content.className="msg-content";
+
+const username=document.createElement("div");
+username.className="name";
+username.textContent=m.name || "Unknown";
+
+content.appendChild(username);
+
+
+/* REPLY QUOTE */
+
+if(m.replyTo){
+
+const quote=document.createElement("div");
+quote.className="reply-quote";
+
+const quoteName=document.createElement("div");
+quoteName.className="reply-quote-name";
+quoteName.textContent=m.replyTo.name || "Message";
+
+const quoteText=document.createElement("div");
+quoteText.className="reply-quote-text";
+quoteText.textContent=m.replyTo.message || "";
+
+quote.appendChild(quoteName);
+quote.appendChild(quoteText);
+
+quote.addEventListener("click",function(e){
+e.stopPropagation();
+jumpToMessage(m.replyTo.id);
+});
+
+content.appendChild(quote);
+
+}
+
+
+/* MESSAGE TEXT */
+
+const message=document.createElement("div");
+message.className="message-text";
+
+const messageText=document.createTextNode(m.message || "");
+message.appendChild(messageText);
+
+if(m.edited){
+const edited=document.createElement("span");
+edited.className="edited-label";
+edited.textContent=" (edited)";
+message.appendChild(edited);
+}
+
+content.appendChild(message);
+
+
+/* META */
+
+const meta=document.createElement("div");
+meta.className="meta";
+
+const seen=document.createElement("span");
+seen.className="seen";
+seen.id="seen-"+id;
+
+const time=document.createElement("span");
+time.className="time";
+time.textContent=formatStoredTime(m.time || "");
+
+meta.appendChild(seen);
+meta.appendChild(time);
+
+content.appendChild(meta);
+
+layout.appendChild(img);
+layout.appendChild(content);
+div.appendChild(layout);
+
+if(existing){
+existing.replaceWith(div);
+}else{
+chatBox.appendChild(div);
+}
+
+updateSeen(id,m);
+setupMessageGestures(div,id);
+
+
+/* MARK OTHER MESSAGE AS SEEN */
+
+if(!isMe && m.message && (!m.seenBy || m.seenBy[myId]!==true)){
+
+set(ref(db,"messages/"+id+"/seenBy/"+myId),true)
+.catch(err=>console.error("Seen update failed:",err));
+
+}
+
+if(isNew){
+chatBox.scrollTop=chatBox.scrollHeight;
+}
+
+}
+
+
+/* UPDATE SEEN */
+
+function updateSeen(id,m){
+
+const myName=localStorage.getItem("lezzfi_name");
+if(!myName || !m)return;
+
+const myId=getUserId(myName);
+const senderId=getUserId(m.name || "");
+
+const seenElement=document.getElementById("seen-"+id);
+if(!seenElement)return;
+
+if(senderId!==myId){
+seenElement.textContent="";
+return;
+}
+
+const seenBy=m.seenBy || {};
+
+const someoneSeen=Object.keys(seenBy).some(
+userId=>userId!==myId && seenBy[userId]===true
+);
+
+seenElement.textContent=someoneSeen?"Seen":"";
+
+}
+
+
+/* NEW MESSAGE TIME: DATE + 12 HOUR AM/PM */
+
+function getMessageTime(){
+
+const now=new Date();
+
+const date=now.toLocaleDateString("en-GB",{
+day:"2-digit",
+month:"short"
+});
+
+const time=now.toLocaleTimeString("en-US",{
+hour:"2-digit",
+minute:"2-digit",
+hour12:true
+});
+
+return date+" • "+time;
+
+}
+
+
+/* FORMAT OLD STORED TIMES TO 12 HOUR */
+
+function formatStoredTime(value){
+
+if(!value)return "";
+
+const dateAndTime=value.match(
+/^(.*?•\s*)(\d{1,2}):(\d{2})\s*(AM|PM)?$/i
+);
+
+const oldTime=value.match(
+ /^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i
+);
+
+const match=dateAndTime || oldTime;
+
+if(!match)return value;
+
+let hour=parseInt(dateAndTime?match[2]:match[1],10);
+const minute=dateAndTime?match[3]:match[2];
+const period=dateAndTime?match[4]:match[3];
+
+if(period){
+
+const ampm=period.toUpperCase();
+
+if(ampm==="PM" && hour!==12)hour+=12;
+if(ampm==="AM" && hour===12)hour=0;
+
+}
+
+const finalHour=hour%24;
+const finalPeriod=finalHour>=12?"PM":"AM";
+const displayHour=finalHour%12 || 12;
+
+const formatted=
+String(displayHour).padStart(2,"0")+":"+minute+" "+finalPeriod;
+
+return dateAndTime
+?dateAndTime[1]+formatted
+:formatted;
+
+}
+
+
+/* SEND MESSAGE */
+
+window.sendMsg=function(){
+
+const name=localStorage.getItem("lezzfi_name");
+const text=messageInput.value.trim();
+
+if(!text)return;
+
+const newMessage={
+name:name,
+photo:localStorage.getItem("lezzfi_photo") || "",
+message:text,
+time:getMessageTime(),
+seenBy:{}
+};
+
+if(replyTarget){
+newMessage.replyTo={
+id:replyTarget.id,
+name:replyTarget.name,
+message:replyTarget.message
+};
+}
+
+push(ref(db,"messages"),newMessage)
+.catch(error=>{
+console.error(error);
+alert("Message could not be sent.");
+});
+
+messageInput.value="";
+cancelReply();
+
+};
+
+
+/* ENTER TO SEND */
+
+messageInput.addEventListener("keydown",function(e){
+
+if(e.key==="Enter" && !e.shiftKey){
+e.preventDefault();
+window.sendMsg();
+}
+
+});
+
+
+/* REPLY */
+
+function setReply(id){
+
+const m=messageCache[id];
+if(!m)return;
+
+replyTarget={
+id:id,
+name:m.name || "Unknown",
+message:m.message || ""
+};
+
+document.getElementById("replyPreviewName").textContent=
+"Replying to "+replyTarget.name;
+
+document.getElementById("replyPreviewText").textContent=
+replyTarget.message;
+
+document.getElementById("replyPreview").style.display="flex";
+messageInput.focus();
+
+}
+
+window.cancelReply=function(){
+
+replyTarget=null;
+document.getElementById("replyPreview").style.display="none";
+
+};
+
+
+/* JUMP TO REPLIED MESSAGE */
+
+function jumpToMessage(id){
+
+if(!id)return;
+
+const target=document.getElementById("msg-"+id);
+if(!target)return;
+
+target.scrollIntoView({behavior:"smooth",block:"center"});
+target.classList.add("msg-highlight");
+
+setTimeout(()=>{
+target.classList.remove("msg-highlight");
+},1500);
+
+}
+
+
+/* SWIPE + LONG PRESS */
+
+function setupMessageGestures(element,id){
+
+let startX=0;
+let startY=0;
+let longPressTimer=null;
+let longPressed=false;
+let pointerActive=false;
+let moved=false;
+
+function clearTimer(){
+if(longPressTimer){
+clearTimeout(longPressTimer);
+longPressTimer=null;
+}
+}
+
+element.addEventListener("pointerdown",function(e){
+
+if(e.target.closest(".reply-quote"))return;
+if(e.button!==undefined && e.button!==0)return;
+
+pointerActive=true;
+longPressed=false;
+moved=false;
+
+startX=e.clientX;
+startY=e.clientY;
+
+clearTimer();
+
+longPressTimer=setTimeout(()=>{
+
+if(!pointerActive || moved)return;
+
+longPressed=true;
+showMessageMenu(id,e.clientX,e.clientY);
+
+},550);
+
+});
+
+
+element.addEventListener("pointermove",function(e){
+
+if(!pointerActive)return;
+
+const dx=e.clientX-startX;
+const dy=e.clientY-startY;
+
+if(Math.abs(dx)>10 || Math.abs(dy)>10){
+moved=true;
+clearTimer();
+}
+
+if(Math.abs(dx)>Math.abs(dy) && dx>0 && !longPressed){
+element.style.transform=`translateX(${Math.min(dx,65)}px)`;
+}
+
+});
+
+
+element.addEventListener("pointerup",function(e){
+
+if(!pointerActive)return;
+
+pointerActive=false;
+clearTimer();
+
+const dx=e.clientX-startX;
+const dy=e.clientY-startY;
+
+element.style.transform="";
+
+if(longPressed){
+e.preventDefault();
+return;
+}
+
+if(dx>65 && Math.abs(dx)>Math.abs(dy)*1.2){
+setReply(id);
+}
+
+});
+
+
+element.addEventListener("pointercancel",function(){
+
+pointerActive=false;
+clearTimer();
+element.style.transform="";
+
+});
+
+
+element.addEventListener("contextmenu",function(e){
+
+e.preventDefault();
+showMessageMenu(id,e.clientX,e.clientY);
+
+});
+
+}
+
+
+/* SHOW MENU */
+
+function showMessageMenu(id,x,y){
+
+if(!messageCache[id])return;
+
+selectedMessageId=id;
+
+renderMainMenu();
+
+menuBackdrop.style.display="block";
+messageMenu.style.display="block";
+
+const menuWidth=190;
+const menuHeight=190;
+
+let left=x;
+let top=y;
+
+if(left+menuWidth>window.innerWidth-8){
+left=window.innerWidth-menuWidth-8;
+}
+
+if(top+menuHeight>window.innerHeight-8){
+top=window.innerHeight-menuHeight-8;
+}
+
+messageMenu.style.left=Math.max(8,left)+"px";
+messageMenu.style.top=Math.max(8,top)+"px";
+
+}
+
+
+/* MAIN MENU */
+
+function renderMainMenu(){
+
+const m=messageCache[selectedMessageId];
+if(!m)return;
+
+const myId=getUserId(localStorage.getItem("lezzfi_name"));
+const isMe=getUserId(m.name)===myId;
+
+messageMenu.innerHTML="";
+
+const options=[
+{action:"copy",text:"📋 Copy",show:true},
+{action:"edit",text:"✏️ Edit",show:isMe},
+{action:"reply",text:"↩ Reply",show:true},
+{action:"delete",text:"🗑 Delete",show:true}
+];
+
+options.forEach(option=>{
+
+if(!option.show)return;
+
+const button=document.createElement("button");
+button.className="menu-option";
+if(option.action==="delete")button.classList.add("delete-option");
+
+button.textContent=option.text;
+button.dataset.action=option.action;
+
+messageMenu.appendChild(button);
+
+});
+
+}
+
+
+/* DELETE SUBMENU */
+
+function renderDeleteMenu(){
+
+messageMenu.innerHTML="";
+
+const options=[
+{action:"delete-me",text:"Delete for Me"},
+{action:"delete-everyone",text:"Delete for Everyone"}
+];
+
+options.forEach(option=>{
+
+const button=document.createElement("button");
+button.className="menu-option delete-option";
+button.textContent=option.text;
+button.dataset.action=option.action;
+
+messageMenu.appendChild(button);
+
+});
+
+}
+
+
+/* HIDE MENU */
+
+function hideMessageMenu(){
+
+messageMenu.style.display="none";
+menuBackdrop.style.display="none";
+selectedMessageId=null;
+
+}
+
+menuBackdrop.addEventListener("click",hideMessageMenu);
+
+
+/* CUSTOM EDIT POPUP FUNCTIONS */
+
+function openEditModal(id){
+
+const m=messageCache[id];
+if(!m)return;
+
+editingMessageId=id;
+
+document.getElementById("editMessageInput").value=m.message || "";
+document.getElementById("editModal").style.display="flex";
+
+setTimeout(()=>{
+document.getElementById("editMessageInput").focus();
+},100);
+
+}
+
+window.closeEditModal=function(){
+
+document.getElementById("editModal").style.display="none";
+editingMessageId=null;
+
+};
+
+
+/* SAVE EDITED MESSAGE */
+
+window.saveEditedMessage=async function(){
+
+if(!editingMessageId)return;
+
+const id=editingMessageId;
+const m=messageCache[id];
+
+if(!m){
+closeEditModal();
+return;
+}
+
+const editedText=document.getElementById("editMessageInput").value.trim();
+
+if(!editedText){
+alert("Message cannot be empty.");
+return;
+}
+
+const saveBtn=document.getElementById("saveEditBtn");
+saveBtn.disabled=true;
+saveBtn.textContent="Saving...";
+
+try{
+
+await update(ref(db,"messages/"+id),{
+message:editedText,
+edited:true
+});
+
+closeEditModal();
+
+}catch(error){
+
+console.error(error);
+alert("Edit failed: "+error.message);
+
+}finally{
+
+saveBtn.disabled=false;
+saveBtn.textContent="Save Changes";
+
+}
+
+};
+
+
+/* MENU CLICK HANDLER */
+
+messageMenu.addEventListener("click",async function(e){
+
+const button=e.target.closest("button[data-action]");
+if(!button)return;
+
+const action=button.dataset.action;
+const id=selectedMessageId;
+const m=messageCache[id];
+
+if(!id || !m)return;
+
+
+/* COPY */
+
+if(action==="copy"){
+
+const text=m.message || "";
+
+try{
+
+if(navigator.clipboard && window.isSecureContext){
+
+await navigator.clipboard.writeText(text);
+
+}else{
+
+const temp=document.createElement("textarea");
+temp.value=text;
+temp.style.position="fixed";
+temp.style.opacity="0";
+document.body.appendChild(temp);
+temp.select();
+
+const copied=document.execCommand("copy");
+temp.remove();
+
+if(!copied)throw new Error("Copy failed");
+
+}
+
+hideMessageMenu();
+
+}catch(error){
+
+console.error(error);
+alert("Copy failed. Please try again.");
+
+}
+
+return;
+
+}
+
+
+/* EDIT */
+
+if(action==="edit"){
+
+const myId=getUserId(localStorage.getItem("lezzfi_name"));
+
+if(getUserId(m.name)!==myId){
+hideMessageMenu();
+alert("You can only edit your own messages.");
+return;
+}
+
+hideMessageMenu();
+openEditModal(id);
+
+return;
+
+}
+
+
+/* REPLY */
+
+if(action==="reply"){
+
+hideMessageMenu();
+setReply(id);
+return;
+
+}
+
+
+/* OPEN DELETE OPTIONS */
+
+if(action==="delete"){
+
+renderDeleteMenu();
+return;
+
+}
+
+
+/* DELETE FOR ME */
+
+if(action==="delete-me"){
+
+const myId=getUserId(localStorage.getItem("lezzfi_name"));
+
+try{
+
+await update(ref(db,"messages/"+id+"/deletedFor"),{
+[myId]:true
+});
+
+hideMessageMenu();
+
+}catch(error){
+
+console.error(error);
+hideMessageMenu();
+alert("Delete failed: "+error.message);
+
+}
+
+return;
+
+}
+
+
+/* DELETE FOR EVERYONE */
+
+if(action==="delete-everyone"){
+
+const myId=getUserId(localStorage.getItem("lezzfi_name"));
+
+if(getUserId(m.name)!==myId){
+hideMessageMenu();
+alert("You can only delete your own message for everyone.");
+return;
+}
+
+if(!confirm("Delete this message for everyone?")){
+hideMessageMenu();
+return;
+}
+
+try{
+
+await remove(ref(db,"messages/"+id));
+hideMessageMenu();
+
+}catch(error){
+
+console.error(error);
+hideMessageMenu();
+alert("Delete failed: "+error.message);
+
+}
+
+}
+
+});
+
+
+/* CLOSE POPUPS ON ESCAPE */
+
+document.addEventListener("keydown",function(e){
+
+if(e.key==="Escape"){
+hideMessageMenu();
+closeEditModal();
+closeCodeModal();
+closeCodeLogin();
+}
+
+});
+
+
+/* CLOSE EDIT POPUP WHEN BACKGROUND CLICKED */
+
+document.getElementById("editModal").addEventListener("click",function(e){
+
+if(e.target===this){
+closeEditModal();
+}
+
+});
+
+
+/* CLOSE MENU ON CHAT SCROLL */
+
+chatBox.addEventListener("scroll",function(){
+
+if(messageMenu.style.display==="block"){
+hideMessageMenu();
+}
+
+});
+
+
+/* ADMIN */
+
+window.openAdmin=function(){
+
+const pass=prompt("Admin Password");
+
+if(pass==="AP162905"){
+document.getElementById("adminPanel").style.display="block";
+}else if(pass!==null){
+alert("Wrong Password");
+}
+
+};
+
+
+/* LOGOUT */
+
+window.logout=function(){
+
+localStorage.removeItem("lezzfi_name");
+localStorage.removeItem("lezzfi_photo");
+
+location.reload();
+
+};
+
+
+/* CLEAR CHATS */
+
+window.clearAllChats=function(){
+
+if(confirm("Delete ALL chats?")){
+
+remove(ref(db,"messages"))
+.then(()=>{
+alert("All Chats Deleted");
+location.reload();
+})
+.catch(error=>{
+alert("Delete failed: "+error.message);
+});
+
+}
+
+};
+
+</script>
+
+</body>
+</html>
