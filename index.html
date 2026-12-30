@@ -376,6 +376,97 @@ background:rgba(255,255,255,.12);
 
 .menu-option.delete-option{color:#fca5a5}
 
+/* CUSTOM DIALOG */
+
+#customDialog{
+display:none;
+position:fixed;
+inset:0;
+z-index:10000;
+background:rgba(0,0,0,.72);
+backdrop-filter:blur(5px);
+align-items:center;
+justify-content:center;
+padding:20px;
+}
+
+.dialog-box{
+width:100%;
+max-width:360px;
+padding:25px 22px 20px;
+border:1px solid rgba(147,197,253,.2);
+border-radius:22px;
+background:linear-gradient(145deg,#172b4c,#0c1930);
+box-shadow:0 20px 60px rgba(0,0,0,.55);
+animation:dialogAppear .2s ease;
+}
+
+@keyframes dialogAppear{
+from{opacity:0;transform:scale(.92)}
+to{opacity:1;transform:scale(1)}
+}
+
+.dialog-heading{
+font-size:21px;
+font-weight:bold;
+margin-bottom:9px;
+color:#f8fafc;
+}
+
+.dialog-subtitle{
+font-size:13px;
+color:#aabbd5;
+margin-bottom:22px;
+line-height:1.5;
+}
+
+#dialogInput{
+width:100%;
+height:52px;
+padding:0 15px;
+border:1px solid rgba(147,197,253,.25);
+border-radius:12px;
+background:#0b1730;
+color:white;
+font-size:16px;
+outline:none;
+}
+
+#dialogInput:focus{
+border-color:#60a5fa;
+box-shadow:0 0 0 3px rgba(37,99,235,.15);
+}
+
+.dialog-actions{
+display:flex;
+justify-content:flex-end;
+gap:10px;
+margin-top:22px;
+}
+
+.dialog-btn{
+height:43px;
+padding:0 20px;
+border:0;
+border-radius:11px;
+font-size:14px;
+font-weight:600;
+}
+
+.dialog-cancel{
+background:rgba(255,255,255,.09);
+color:#cbd5e1;
+}
+
+.dialog-confirm{
+background:linear-gradient(135deg,#2563eb,#1d4ed8);
+color:white;
+}
+
+.dialog-btn:active{
+transform:scale(.96);
+}
+
 /* ADMIN */
 
 #adminPanel{
@@ -468,7 +559,6 @@ outline:2px solid #93c5fd;
 <button id="joinBtn" onclick="joinChat()">Join Chat</button>
 </div>
 
-
 <!-- CHAT PAGE -->
 
 <div id="chatPage">
@@ -502,6 +592,19 @@ outline:2px solid #93c5fd;
 <div id="menuBackdrop"></div>
 <div id="messageMenu"></div>
 
+<!-- CUSTOM DIALOG -->
+
+<div id="customDialog">
+<div class="dialog-box">
+<div class="dialog-heading" id="dialogHeading"></div>
+<div class="dialog-subtitle" id="dialogSubtitle"></div>
+<input id="dialogInput" type="text" autocomplete="off">
+<div class="dialog-actions">
+<button class="dialog-btn dialog-cancel" id="dialogCancel">Cancel</button>
+<button class="dialog-btn dialog-confirm" id="dialogConfirm">Confirm</button>
+</div>
+</div>
+</div>
 
 <script type="module">
 
@@ -522,7 +625,6 @@ onChildRemoved
 }
 from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-
 /* FIREBASE CONFIG */
 
 const firebaseConfig = {
@@ -539,20 +641,17 @@ measurementId:"G-F62GEFZ0JV"
 const app=initializeApp(firebaseConfig);
 const db=getDatabase(app);
 
-
 /* CLOUDINARY CONFIG */
 
 const CLOUD_NAME="poelpwro";
 const UPLOAD_PRESET="lezzfi_profile";
 const DEFAULT_AVATAR="https://i.imgur.com/4M34hi2.png";
 
-
 /* USER ID */
 
 function getUserId(name){
 return (name || "").toLowerCase().replace(/\s+/g,"");
 }
-
 
 /* STATE */
 
@@ -566,6 +665,80 @@ const messageInput=document.getElementById("message");
 const messageMenu=document.getElementById("messageMenu");
 const menuBackdrop=document.getElementById("menuBackdrop");
 
+/* CUSTOM DIALOG FUNCTIONS */
+
+const customDialog=document.getElementById("customDialog");
+const dialogHeading=document.getElementById("dialogHeading");
+const dialogSubtitle=document.getElementById("dialogSubtitle");
+const dialogInput=document.getElementById("dialogInput");
+const dialogCancel=document.getElementById("dialogCancel");
+const dialogConfirm=document.getElementById("dialogConfirm");
+
+function showCustomDialog(title,subtitle,defaultValue="",password=false){
+
+return new Promise(resolve=>{
+
+dialogHeading.textContent=title;
+dialogSubtitle.textContent=subtitle;
+dialogInput.value=defaultValue;
+dialogInput.type=password?"password":"text";
+dialogConfirm.textContent="Confirm";
+
+customDialog.style.display="flex";
+
+let finished=false;
+
+function close(value){
+
+if(finished)return;
+finished=true;
+
+customDialog.style.display="none";
+
+dialogConfirm.removeEventListener("click",confirmHandler);
+dialogCancel.removeEventListener("click",cancelHandler);
+dialogInput.removeEventListener("keydown",keyHandler);
+
+resolve(value);
+
+}
+
+function confirmHandler(){
+close(dialogInput.value);
+}
+
+function cancelHandler(){
+close(null);
+}
+
+function keyHandler(e){
+
+if(e.key==="Enter"){
+e.preventDefault();
+confirmHandler();
+}
+
+if(e.key==="Escape"){
+cancelHandler();
+}
+
+}
+
+dialogConfirm.addEventListener("click",confirmHandler);
+dialogCancel.addEventListener("click",cancelHandler);
+dialogInput.addEventListener("keydown",keyHandler);
+
+setTimeout(()=>{
+dialogInput.focus();
+dialogInput.setSelectionRange(
+dialogInput.value.length,
+dialogInput.value.length
+);
+},100);
+
+});
+
+}
 
 /* PHOTO PREVIEW */
 
@@ -602,7 +775,6 @@ document.getElementById("photoLabel").textContent="Photo Selected ✓";
 
 });
 
-
 /* UPLOAD PHOTO */
 
 async function uploadPhoto(file){
@@ -624,7 +796,6 @@ throw new Error(result.error?.message || "Cloudinary upload failed.");
 
 return result.secure_url;
 }
-
 
 /* JOIN CHAT */
 
@@ -676,7 +847,6 @@ btn.textContent="Join Chat";
 
 };
 
-
 /* SAVED LOGIN */
 
 const savedName=localStorage.getItem("lezzfi_name");
@@ -686,7 +856,6 @@ document.getElementById("join").style.display="none";
 document.getElementById("chatPage").style.display="flex";
 startChat();
 }
-
 
 /* START CHAT */
 
@@ -716,7 +885,6 @@ if(old)old.remove();
 
 }
 
-
 /* HIDDEN MESSAGE CHECK */
 
 function isHiddenForMe(m){
@@ -726,7 +894,6 @@ const myId=getUserId(localStorage.getItem("lezzfi_name"));
 return !!(m.deletedFor && m.deletedFor[myId]===true);
 
 }
-
 
 /* RENDER MESSAGE */
 
@@ -766,7 +933,6 @@ username.textContent=m.name || "Unknown";
 
 content.appendChild(username);
 
-
 /* REPLY QUOTE */
 
 if(m.replyTo){
@@ -794,7 +960,6 @@ content.appendChild(quote);
 
 }
 
-
 /* MESSAGE TEXT */
 
 const message=document.createElement("div");
@@ -811,7 +976,6 @@ message.appendChild(edited);
 }
 
 content.appendChild(message);
-
 
 /* META */
 
@@ -844,7 +1008,6 @@ chatBox.appendChild(div);
 updateSeen(id,m);
 setupMessageGestures(div,id);
 
-
 /* MARK OTHER MESSAGE AS SEEN */
 
 if(!isMe && m.message && (!m.seenBy || m.seenBy[myId]!==true)){
@@ -859,7 +1022,6 @@ chatBox.scrollTop=chatBox.scrollHeight;
 }
 
 }
-
 
 /* UPDATE SEEN */
 
@@ -889,7 +1051,6 @@ seenElement.textContent=someoneSeen?"Seen":"";
 
 }
 
-
 /* NEW MESSAGE TIME: DATE + 24 HOUR */
 
 function getMessageTime(){
@@ -910,7 +1071,6 @@ hour12:false
 return date+" • "+time;
 
 }
-
 
 /* FORMAT OLD STORED TIMES */
 
@@ -957,7 +1117,6 @@ return value;
 
 }
 
-
 /* SEND MESSAGE */
 
 window.sendMsg=function(){
@@ -994,7 +1153,6 @@ cancelReply();
 
 };
 
-
 /* ENTER TO SEND */
 
 messageInput.addEventListener("keydown",function(e){
@@ -1005,7 +1163,6 @@ window.sendMsg();
 }
 
 });
-
 
 /* REPLY */
 
@@ -1038,7 +1195,6 @@ document.getElementById("replyPreview").style.display="none";
 
 };
 
-
 /* JUMP TO REPLIED MESSAGE */
 
 function jumpToMessage(id){
@@ -1056,7 +1212,6 @@ target.classList.remove("msg-highlight");
 },1500);
 
 }
-
 
 /* SWIPE + LONG PRESS */
 
@@ -1101,7 +1256,6 @@ showMessageMenu(id,e.clientX,e.clientY);
 
 });
 
-
 element.addEventListener("pointermove",function(e){
 
 if(!pointerActive)return;
@@ -1119,7 +1273,6 @@ element.style.transform=`translateX(${Math.min(dx,65)}px)`;
 }
 
 });
-
 
 element.addEventListener("pointerup",function(e){
 
@@ -1144,7 +1297,6 @@ setReply(id);
 
 });
 
-
 element.addEventListener("pointercancel",function(){
 
 pointerActive=false;
@@ -1152,7 +1304,6 @@ clearTimer();
 element.style.transform="";
 
 });
-
 
 element.addEventListener("contextmenu",function(e){
 
@@ -1162,7 +1313,6 @@ showMessageMenu(id,e.clientX,e.clientY);
 });
 
 }
-
 
 /* SHOW MENU */
 
@@ -1195,7 +1345,6 @@ messageMenu.style.left=Math.max(8,left)+"px";
 messageMenu.style.top=Math.max(8,top)+"px";
 
 }
-
 
 /* MAIN MENU */
 
@@ -1233,7 +1382,6 @@ messageMenu.appendChild(button);
 
 }
 
-
 /* DELETE SUBMENU */
 
 function renderDeleteMenu(){
@@ -1258,7 +1406,6 @@ messageMenu.appendChild(button);
 
 }
 
-
 /* HIDE MENU */
 
 function hideMessageMenu(){
@@ -1270,7 +1417,6 @@ selectedMessageId=null;
 }
 
 menuBackdrop.addEventListener("click",hideMessageMenu);
-
 
 /* MENU CLICK HANDLER */
 
@@ -1284,7 +1430,6 @@ const id=selectedMessageId;
 const m=messageCache[id];
 
 if(!id || !m)return;
-
 
 /* COPY */
 
@@ -1327,8 +1472,7 @@ return;
 
 }
 
-
-/* EDIT */
+/* EDIT - CUSTOM DIALOG */
 
 if(action==="edit"){
 
@@ -1342,7 +1486,12 @@ return;
 
 hideMessageMenu();
 
-const newText=prompt("Edit your message:",m.message || "");
+const newText=await showCustomDialog(
+"Edit Message",
+"Update your message below.",
+m.message || "",
+false
+);
 
 if(newText===null)return;
 
@@ -1371,7 +1520,6 @@ return;
 
 }
 
-
 /* REPLY */
 
 if(action==="reply"){
@@ -1382,7 +1530,6 @@ return;
 
 }
 
-
 /* OPEN DELETE OPTIONS */
 
 if(action==="delete"){
@@ -1391,7 +1538,6 @@ renderDeleteMenu();
 return;
 
 }
-
 
 /* DELETE FOR ME */
 
@@ -1418,7 +1564,6 @@ alert("Delete failed: "+error.message);
 return;
 
 }
-
 
 /* DELETE FOR EVERYONE */
 
@@ -1454,7 +1599,6 @@ alert("Delete failed: "+error.message);
 
 });
 
-
 /* CLOSE MENU ON ESCAPE */
 
 document.addEventListener("keydown",function(e){
@@ -1464,7 +1608,6 @@ hideMessageMenu();
 }
 
 });
-
 
 /* CLOSE MENU ON CHAT SCROLL */
 
@@ -1476,21 +1619,26 @@ hideMessageMenu();
 
 });
 
+/* ADMIN - CUSTOM PASSWORD DIALOG */
 
-/* ADMIN */
+window.openAdmin=async function(){
 
-window.openAdmin=function(){
+const pass=await showCustomDialog(
+"Admin Access",
+"Enter your administrator password to continue.",
+"",
+true
+);
 
-const pass=prompt("Admin Password");
+if(pass===null)return;
 
 if(pass==="AP162905"){
 document.getElementById("adminPanel").style.display="block";
-}else if(pass!==null){
+}else{
 alert("Wrong Password");
 }
 
 };
-
 
 /* LOGOUT */
 
@@ -1502,7 +1650,6 @@ localStorage.removeItem("lezzfi_photo");
 location.reload();
 
 };
-
 
 /* CLEAR CHATS */
 
