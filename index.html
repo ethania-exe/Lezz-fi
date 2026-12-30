@@ -237,6 +237,88 @@ min-height:16px;
 margin-top:8px;
 }
 
+/* CUSTOM EDIT MODAL */
+
+#editModal{
+display:none;
+position:fixed;
+inset:0;
+z-index:11000;
+background:rgba(0,0,0,.72);
+align-items:center;
+justify-content:center;
+padding:20px;
+}
+
+.edit-box{
+width:100%;
+max-width:380px;
+padding:23px 20px 18px;
+border:1px solid rgba(255,255,255,.15);
+border-radius:19px;
+background:linear-gradient(145deg,#1b3154,#0d1930);
+box-shadow:0 15px 45px rgba(0,0,0,.55);
+}
+
+.edit-title{
+font-size:19px;
+font-weight:600;
+margin:0 0 17px;
+color:#eaf2ff;
+}
+
+#editMessageInput{
+width:100%;
+min-height:115px;
+max-height:220px;
+resize:vertical;
+padding:13px;
+border:1px solid rgba(147,197,253,.3);
+border-radius:12px;
+outline:none;
+background:#0c1930;
+color:white;
+font-family:Arial,sans-serif;
+font-size:15px;
+line-height:1.5;
+}
+
+#editMessageInput:focus{
+border-color:#60a5fa;
+box-shadow:0 0 0 2px rgba(96,165,250,.12);
+}
+
+.edit-buttons{
+display:flex;
+justify-content:flex-end;
+gap:10px;
+margin-top:17px;
+}
+
+.edit-buttons button{
+height:42px;
+padding:0 17px;
+border-radius:10px;
+font-size:14px;
+font-weight:600;
+}
+
+#cancelEditBtn{
+background:rgba(255,255,255,.08);
+color:#dbeafe;
+border:1px solid rgba(255,255,255,.15);
+}
+
+#saveEditBtn{
+background:linear-gradient(135deg,#2563eb,#1d4ed8);
+color:white;
+border:0;
+}
+
+#saveEditBtn:disabled{
+opacity:.6;
+}
+
 /* CHAT PAGE */
 
 #chatPage{
@@ -651,6 +733,24 @@ autocomplete="off"
 </div>
 
 
+<!-- CUSTOM EDIT MESSAGE MODAL -->
+
+<div id="editModal">
+<div class="edit-box">
+
+<h3 class="edit-title">Edit Message</h3>
+
+<textarea id="editMessageInput" placeholder="Edit your message..."></textarea>
+
+<div class="edit-buttons">
+<button id="cancelEditBtn" onclick="closeEditModal()">Cancel</button>
+<button id="saveEditBtn" onclick="saveEditedMessage()">Save Changes</button>
+</div>
+
+</div>
+</div>
+
+
 <script type="module">
 
 import {initializeApp}
@@ -710,6 +810,7 @@ let replyTarget=null;
 let selectedMessageId=null;
 let messageCache={};
 let currentAccountCode="";
+let editingMessageId=null;
 
 const chatBox=document.getElementById("chat");
 const messageInput=document.getElementById("message");
@@ -855,8 +956,6 @@ return code;
 }
 
 }
-
-/* CREATE NEW CODE IF OLD CODE IS MISSING */
 
 code=await reserveNewCode(username);
 
@@ -1060,8 +1159,6 @@ photo:photo
 );
 
 enterChat(name,photo);
-
-/* SHOW CODE WHEN A NEW CODE WAS CREATED */
 
 if(!oldUser.accountCode){
 showAccountCode(accountCode);
@@ -1328,16 +1425,16 @@ const dateAndTime=value.match(
 );
 
 const oldTime=value.match(
-/^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i
+ /^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i
 );
 
 const match=dateAndTime || oldTime;
 
 if(!match)return value;
 
-let hour=parseInt(match[2] || match[1],10);
-const minute=match[3] || match[2];
-const period=match[4] || match[3];
+let hour=parseInt(dateAndTime?match[2]:match[1],10);
+const minute=dateAndTime?match[3]:match[2];
+const period=dateAndTime?match[4]:match[3];
 
 if(period){
 
@@ -1345,10 +1442,6 @@ const ampm=period.toUpperCase();
 
 if(ampm==="PM" && hour!==12)hour+=12;
 if(ampm==="AM" && hour===12)hour=0;
-
-}else{
-
-if(hour===0)hour=24;
 
 }
 
@@ -1680,6 +1773,81 @@ selectedMessageId=null;
 menuBackdrop.addEventListener("click",hideMessageMenu);
 
 
+/* CUSTOM EDIT POPUP FUNCTIONS */
+
+function openEditModal(id){
+
+const m=messageCache[id];
+if(!m)return;
+
+editingMessageId=id;
+
+document.getElementById("editMessageInput").value=m.message || "";
+document.getElementById("editModal").style.display="flex";
+
+setTimeout(()=>{
+document.getElementById("editMessageInput").focus();
+},100);
+
+}
+
+window.closeEditModal=function(){
+
+document.getElementById("editModal").style.display="none";
+editingMessageId=null;
+
+};
+
+
+/* SAVE EDITED MESSAGE */
+
+window.saveEditedMessage=async function(){
+
+if(!editingMessageId)return;
+
+const id=editingMessageId;
+const m=messageCache[id];
+
+if(!m){
+closeEditModal();
+return;
+}
+
+const editedText=document.getElementById("editMessageInput").value.trim();
+
+if(!editedText){
+alert("Message cannot be empty.");
+return;
+}
+
+const saveBtn=document.getElementById("saveEditBtn");
+saveBtn.disabled=true;
+saveBtn.textContent="Saving...";
+
+try{
+
+await update(ref(db,"messages/"+id),{
+message:editedText,
+edited:true
+});
+
+closeEditModal();
+
+}catch(error){
+
+console.error(error);
+alert("Edit failed: "+error.message);
+
+}finally{
+
+saveBtn.disabled=false;
+saveBtn.textContent="Save Changes";
+
+}
+
+};
+
+
 /* MENU CLICK HANDLER */
 
 messageMenu.addEventListener("click",async function(e){
@@ -1749,31 +1917,7 @@ return;
 }
 
 hideMessageMenu();
-
-const newText=prompt("Edit your message:",m.message || "");
-
-if(newText===null)return;
-
-const editedText=newText.trim();
-
-if(!editedText){
-alert("Message cannot be empty.");
-return;
-}
-
-try{
-
-await update(ref(db,"messages/"+id),{
-message:editedText,
-edited:true
-});
-
-}catch(error){
-
-console.error(error);
-alert("Edit failed: "+error.message);
-
-}
+openEditModal(id);
 
 return;
 
@@ -1863,12 +2007,26 @@ alert("Delete failed: "+error.message);
 });
 
 
-/* CLOSE MENU ON ESCAPE */
+/* CLOSE POPUPS ON ESCAPE */
 
 document.addEventListener("keydown",function(e){
 
 if(e.key==="Escape"){
 hideMessageMenu();
+closeEditModal();
+closeCodeModal();
+closeCodeLogin();
+}
+
+});
+
+
+/* CLOSE EDIT POPUP WHEN BACKGROUND CLICKED */
+
+document.getElementById("editModal").addEventListener("click",function(e){
+
+if(e.target===this){
+closeEditModal();
 }
 
 });
